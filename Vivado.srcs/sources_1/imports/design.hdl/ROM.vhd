@@ -25,9 +25,10 @@ use ieee.numeric_std.all;
 use ieee.std_logic_1164.all;
 
 entity ROM is
-  port (
-    pc_i : in     std_logic_vector(7 downto 0);
-    ir_o : out    std_logic_vector(13 downto 0));
+    port (
+        pc_i : in  std_logic_vector(7 downto 0);
+        ir_o : out std_logic_vector(13 downto 0)
+    );
 end entity ROM;
 
 --------------------------------------------------------------------------------
@@ -36,18 +37,145 @@ end entity ROM;
 --------------------------------------------------------------------------------
 
 architecture Behavioral of ROM is
+    -- Adresse écrite sous forme de constante pour rendre le code plus lisible
+    constant PORT_A : std_logic_vector(7 downto 0) := X"10";
+    constant PORT_B : std_logic_vector(7 downto 0) := X"11";
+    constant VAR_1  : std_logic_vector(7 downto 0) := X"E0";
+    constant VAR_2  : std_logic_vector(7 downto 0) := X"E1";
+    
+    -- 7 segments
+    constant SEG_0  : std_logic_vector(7 downto 0) := "10111111";
+    constant SEG_1  : std_logic_vector(7 downto 0) := "10000110";
+    constant SEG_2  : std_logic_vector(7 downto 0) := "11011011";
+    constant SEG_3  : std_logic_vector(7 downto 0) := "11001111";
+    constant SEG_4  : std_logic_vector(7 downto 0) := "11100110";
+    constant SEG_5  : std_logic_vector(7 downto 0) := "11101101";
+    constant SEG_6  : std_logic_vector(7 downto 0) := "11111101";
+    constant SEG_7  : std_logic_vector(7 downto 0) := "10000111";
+    constant SEG_8  : std_logic_vector(7 downto 0) := "11111111";
+    constant SEG_9  : std_logic_vector(7 downto 0) := "11101111";
+    constant SEG_10 : std_logic_vector(7 downto 0) := "11110111";
+    constant SEG_11 : std_logic_vector(7 downto 0) := "11111111";
+    constant SEG_12 : std_logic_vector(7 downto 0) := "10111001";
+    constant SEG_13 : std_logic_vector(7 downto 0) := "10111111";
+    constant SEG_14 : std_logic_vector(7 downto 0) := "11111001";
+    constant SEG_15 : std_logic_vector(7 downto 0) := "11110001";
 
+    -- FIXME SVG Comment faire pour B et D qui ressemble à 8 et 0
 
 begin
+    with pc_i select
+        ir_o <= -- début du programme en adresse 0      
+                -- mnémonique   & opérande/adr    when  adresse  -- commentaire
+                LOADaddr      & PORT_A          when  X"00",  -- Charger dans l'accumulateur le port A
+                STOREaddr     & VAR_1           when  X"01",  -- Sauvegarder dans la RAM
+                LOADaddr      & PORT_B          when  X"02",  -- Charger dans l'accumulateur le port B
+                STOREaddr     & VAR_2           when  X"03",  -- Sauvegarder dans la RAM
+                BZ0           & X"4F"           when  X"04",  -- Branchement si == 0
+                
+                -- Cas B != 0
+                LOADaddr      & VAR_1           when  X"05",  -- Sauvegarder dans la RAM
+                ANDconst      & X"F0"           when  X"06",
+                RORaccu       & X"00"           when  X"07",
+                RORaccu       & X"00"           when  X"08",
+                RORaccu       & X"00"           when  X"09",
+                RORaccu       & X"00"           when  X"0A",
+                BZ1           & X"2B"           when  X"0B",  -- A == 0
+                DECaccu       & X"00"           when  X"0C",
+                BZ1           & X"2D"           when  X"0D",  -- A == 1        
+                DECaccu       & X"00"           when  X"0E",
+                BZ1           & X"2F"           when  X"0F",  -- A == 2
+                DECaccu       & X"00"           when  X"10",
+                BZ1           & X"31"           when  X"11",  -- A == 3
+                DECaccu       & X"00"           when  X"12",
+                BZ1           & X"33"           when  X"13",  -- A == 4
+                DECaccu       & X"00"           when  X"14",
+                BZ1           & X"35"           when  X"15",  -- A == 5
+                DECaccu       & X"00"           when  X"16",
+                BZ1           & X"37"           when  X"17",  -- A == 6
+                DECaccu       & X"00"           when  X"18",
+                BZ1           & X"39"           when  X"19",  -- A == 7
+                DECaccu       & X"00"           when  X"1A",
+                BZ1           & X"3B"           when  X"1B",  -- A == 8
+                DECaccu       & X"00"           when  X"1C",
+                BZ1           & X"3D"           when  X"1D",  -- A == 9
+                DECaccu       & X"00"           when  X"1E",
+                BZ1           & X"3F"           when  X"1F",  -- A == 10
+                DECaccu       & X"00"           when  X"20",
+                BZ1           & X"41"           when  X"21",  -- A == 11
+                DECaccu       & X"00"           when  X"22",
+                BZ1           & X"43"           when  X"23",  -- A == 12
+                DECaccu       & X"00"           when  X"24", 
+                BZ1           & X"45"           when  X"25",  -- A == 13
+                DECaccu       & X"00"           when  X"26",
+                BZ1           & X"47"           when  X"27",  -- A == 14
+                DECaccu       & X"00"           when  X"28",
+                BZ1           & X"49"           when  X"29",  -- A == 15
+                BRA           & X"4B"           when  X"2A",  -- Branchement après le cas B == 0
+                
+                -- Cas A == 0
+                LOADconst     & SEG_0           when  X"2B",  -- Afficher sur les 7 segments
+                BRA           & X"4B"           when  X"2C",  -- Branchement après le cas B == 0
+                -- Cas A == 1
+                LOADconst     & SEG_1           when  X"2D",  -- Afficher sur les 7 segments
+                BRA           & X"4B"           when  X"2E",  -- Branchement après le cas B == 0
+                -- Cas A == 2
+                LOADconst     & SEG_2           when  X"2F",  -- Afficher sur les 7 segments
+                BRA           & X"4B"           when  X"30",  -- Branchement après le cas B == 0
+                -- Cas A == 3
+                LOADconst     & SEG_3           when  X"31",  -- Afficher sur les 7 segments
+                BRA           & X"4B"           when  X"32",  -- Branchement après le cas B == 0
+                -- Cas A == 4
+                LOADconst     & SEG_4           when  X"33",  -- Afficher sur les 7 segments
+                BRA           & X"4B"           when  X"34",  -- Branchement après le cas B == 0
+                -- Cas A == 5
+                LOADconst     & SEG_5           when  X"35",  -- Afficher sur les 7 segments
+                BRA           & X"4B"           when  X"36",  -- Branchement après le cas B == 0
+                -- Cas A == 6
+                LOADconst     & SEG_6           when  X"37",  -- Afficher sur les 7 segments
+                BRA           & X"4B"           when  X"38",  -- Branchement après le cas B == 0
+                -- Cas A == 7
+                LOADconst     & SEG_7           when  X"39",  -- Afficher sur les 7 segments
+                BRA           & X"4B"           when  X"3A",  -- Branchement après le cas B == 0
+                -- Cas A == 8
+                LOADconst     & SEG_8           when  X"3B",  -- Afficher sur les 7 segments
+                BRA           & X"4B"           when  X"3C",  -- Branchement après le cas B == 0
+                -- Cas A == 9
+                LOADconst     & SEG_9           when  X"3D",  -- Afficher sur les 7 segments
+                BRA           & X"4B"           when  X"3E",  -- Branchement après le cas B == 0
+                -- Cas A == 10
+                LOADconst     & SEG_10          when  X"3F",  -- Afficher sur les 7 segments
+                BRA           & X"4B"           when  X"40",  -- Branchement après le cas B == 0
+                -- Cas A == 11
+                LOADconst     & SEG_11          when  X"41",  -- Afficher sur les 7 segments
+                BRA           & X"4B"           when  X"42",  -- Branchement après le cas B == 0
+                -- Cas A == 12
+                LOADconst     & SEG_12          when  X"43",  -- Afficher sur les 7 segments
+                BRA           & X"4B"           when  X"44",  -- Branchement après le cas B == 0
+                -- Cas A == 13
+                LOADconst     & SEG_13          when  X"45",  -- Afficher sur les 7 segments
+                BRA           & X"4B"           when  X"46",  -- Branchement après le cas B == 0
+                -- Cas A == 14
+                LOADconst     & SEG_14          when  X"47",  -- Afficher sur les 7 segments
+                BRA           & X"4B"           when  X"48",  -- Branchement après le cas B == 0
+                -- Cas A == 15
+                LOADconst     & SEG_15          when  X"49",  -- Afficher sur les 7 segments
+                BRA           & X"4B"           when  X"4A",  -- Branchement après le cas B == 0
+                
+                -- Assignation
+                STOREaddr     & PORT_B          when  X"4B",
+                LOADaddr      & VAR_1           when  X"4C",  -- Reprise de la RAM
+                STOREaddr     & PORT_A          when  X"4D",  -- Sauvegarder sur le port A
+                BRA           & X"00"           when  X"4E",
 
+                -- Cas B == 0
+                LOADaddr      & VAR_1           when  X"4F",  -- Reprise de la RAM de la var 1
+                ADDaddr       & VAR_2           when  X"50",  -- Ajout depuis la RAM de la var 2
+                STOREaddr     & PORT_A          when  X"51",  -- Sauvegarder sur le port A
+                LOADconst     & SEG_12          when  X"52",  -- Reprise de la RAM
+                STOREaddr     & PORT_B          when  X"53",  -- Sauvegarder sur le port A
+                BRA           & X"00"           when  X"54",
 
-with pc_i select
-  ir_o <= --début du programme en adresse 0      
-          --mnémonique opérande  adresse    
-         LOADaddr 	& X"10" when	X"00",  -- Accu = port a
-         STOREaddr 	& X"11" when	X"01",  -- port b = Accu
-         BRA       	& X"00" when	X"02",  -- saut à 00                    
-         BRA		& X"FF" when 	others;  
-          
-
-end architecture Behavioral ; -- of ROM
+                -- END IF on B          
+                BRA           & X"FF"           when  others;
+end architecture Behavioral; -- of ROM
