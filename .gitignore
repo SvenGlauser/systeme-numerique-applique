@@ -1,0 +1,5 @@
+*.log
+*.jou
+vivado_pid*.str
+*.backup.jou
+.Xil
