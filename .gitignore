@@ -3,3 +3,4 @@
 vivado_pid*.str
 *.backup.jou
 .Xil
+Vivado.cache
