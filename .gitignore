@@ -4,3 +4,5 @@ vivado_pid*.str
 *.backup.jou
 .Xil
 Vivado.cache
+Vivado.sim
+Vivado.ip_user_files
