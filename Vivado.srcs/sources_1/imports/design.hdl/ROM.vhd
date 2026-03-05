@@ -44,6 +44,7 @@ architecture Behavioral of ROM is
     constant VAR_2  : std_logic_vector(7 downto 0) := X"E1";
     
     -- 7 segments
+    constant SEG_N  : std_logic_vector(7 downto 0) := "00000000";
     constant SEG_0  : std_logic_vector(7 downto 0) := "10111111";
     constant SEG_1  : std_logic_vector(7 downto 0) := "10000110";
     constant SEG_2  : std_logic_vector(7 downto 0) := "11011011";
@@ -71,9 +72,9 @@ begin
                 STOREaddr     & VAR_1           when  X"01",  -- Sauvegarder dans la RAM
                 LOADaddr      & PORT_B          when  X"02",  -- Charger dans l'accumulateur le port B
                 STOREaddr     & VAR_2           when  X"03",  -- Sauvegarder dans la RAM
-                BZ0           & X"4F"           when  X"04",  -- Branchement si == 0
+                BZ0           & X"4F"           when  X"04",  -- Branchement si != 0
                 
-                -- Cas B != 0
+                -- Cas B == 0
                 LOADaddr      & VAR_1           when  X"05",  -- Sauvegarder dans la RAM
                 ANDconst      & X"F0"           when  X"06",
                 RORaccu       & X"00"           when  X"07",
@@ -168,13 +169,22 @@ begin
                 STOREaddr     & PORT_A          when  X"4D",  -- Sauvegarder sur le port A
                 BRA           & X"00"           when  X"4E",
 
-                -- Cas B == 0
+                -- Cas B != 0
                 LOADaddr      & VAR_1           when  X"4F",  -- Reprise de la RAM de la var 1
                 ADDaddr       & VAR_2           when  X"50",  -- Ajout depuis la RAM de la var 2
                 STOREaddr     & PORT_A          when  X"51",  -- Sauvegarder sur le port A
-                LOADconst     & SEG_12          when  X"52",  -- Reprise de la RAM
-                STOREaddr     & PORT_B          when  X"53",  -- Sauvegarder sur le port A
-                BRA           & X"00"           when  X"54",
+                
+                BC0           & X"56"           when  X"52",
+                
+                -- Cas avec carry           
+                LOADconst     & SEG_12          when  X"53",  -- Reprise de la RAM
+                STOREaddr     & PORT_B          when  X"54",  -- Sauvegarder sur le port A
+                BRA           & X"00"           when  X"55",
+
+                -- Cas sans carry
+                LOADconst     & SEG_N           when  X"56",  -- Reprise de la RAM
+                STOREaddr     & PORT_B          when  X"57",  -- Sauvegarder sur le port A
+                BRA           & X"00"           when  X"58",                
 
                 -- END IF on B          
                 BRA           & X"FF"           when  others;
