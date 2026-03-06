@@ -177,12 +177,12 @@ begin
                 BC0           & X"56"           when  X"52",
                 
                 -- Cas avec carry           
-                LOADconst     & SEG_12          when  X"53",  -- Reprise de la RAM
+                LOADconst     & SEG_12          when  X"53",  -- Load de la constante qui affiche C(12 en hex)
                 STOREaddr     & PORT_B          when  X"54",  -- Sauvegarder sur le port A
                 BRA           & X"00"           when  X"55",
 
                 -- Cas sans carry
-                LOADconst     & SEG_N           when  X"56",  -- Reprise de la RAM
+                LOADconst     & SEG_N           when  X"56",  -- Load de la constante qui disable le 7 seg
                 STOREaddr     & PORT_B          when  X"57",  -- Sauvegarder sur le port A
                 BRA           & X"00"           when  X"58",                
 
