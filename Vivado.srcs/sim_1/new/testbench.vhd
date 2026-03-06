@@ -34,6 +34,16 @@ SIGNAL mark_error   : std_logic := '0';
 SIGNAL error_number : INTEGER   := 0;
 SIGNAL clk_gen      : std_logic := '0';
 
+
+-- Constante pour le temps d'attente maximum d'une boucle du processeur
+CONSTANT MAX_LOOP_CYCLES : INTEGER := 200;
+-- Arithmétique:
+-- Le séquenceur nécessite 3 cycles d'horloge par instruction (FETCH, DECODE, EXECUTE).
+-- Le chemin le plus long dans la ROM correspond à l'affichage du caractère 'F' (15).
+-- Ce chemin exécute 48 instructions (Initialisation: 5, Masquage, décallage de bits: 6, Boucle DEC/BZ1 de: 15x2=31, Affichage et loop: 6).
+-- Temps minimum théorique : 48 instructions * 3 cycles = 144 cycles.
+-- La constante est fixée à 200 cycles pour inclure une marge de sécurité en cas de futurs ajouts d'instructions dans la ROM sans casser les tests.
+
 BEGIN
 
 --Intanciation du composant UUT
@@ -109,7 +119,7 @@ BEGIN --debut de la simulation temps t=0ns
     -----------------------------------------------------------------
     -- Test 1 : Phase d'initialisation
     -- Horloge:
-            sim_cycle(10); -- attente d'initalisation (3 cycles)
+           sim_cycle(MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset actif
            -- Dilswitch 1 = 2   
@@ -123,7 +133,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
            reset_i <= '1'; -- reset inactif
     -- Horloge:
-           sim_cycle(200); -- Attente pour boucle compl te
+           sim_cycle(MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 2 
@@ -139,7 +149,7 @@ BEGIN --debut de la simulation temps t=0ns
             port_b_i <= "00000001"; -- Dilswitch 2 = 1 
                                     -- 255 + 1 = 256 -> d passement 8 bits -> carry == 1
     -- Horloge:
-         sim_cycle(200); -- Attente pour boucle compl te
+           sim_cycle(MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 255
@@ -154,7 +164,7 @@ BEGIN --debut de la simulation temps t=0ns
             port_a_i <= "11111111"; -- Dilswitch 1 = 255
             port_b_i <= "00000000"; -- Dilswitch 2 = 0    
     -- Horloge:
-            sim_cycle(200); -- Attente pour boucle compl te
+           sim_cycle(MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 255
@@ -168,7 +178,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "01011010"; -- Dilswitch 1 = 255
     -- Horloge:
-            sim_cycle(200); -- Attente pour boucle compl te
+           sim_cycle(MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 90
@@ -183,7 +193,7 @@ BEGIN --debut de la simulation temps t=0ns
            port_a_i <= "00001010"; -- Dilswitch 1 = 10
            port_b_i <= "00001010"; -- Dilswitch 2 = 10
     -- Horloge:
-           sim_cycle(200); -- Attente pour boucle compl te
+           sim_cycle(MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 10
@@ -199,7 +209,7 @@ BEGIN --debut de la simulation temps t=0ns
            port_b_i <= "00001010"; -- Dilswitch 2 = 10
            reset_i <= '0'; -- reset actif
     -- Horloge :
-           sim_cycle(200); -- Attente pour boucle compl te
+           sim_cycle(MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset actif
            -- Dilswitch 1 = 255
@@ -215,7 +225,7 @@ BEGIN --debut de la simulation temps t=0ns
            port_b_i <= "00000000"; -- Dilswitch 2 = 0
            reset_i <= '1'; -- reset inactif
     -- Horloge:
-           sim_cycle(200); -- Attente pour boucle compl te
+           sim_cycle(MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 15
@@ -230,7 +240,7 @@ BEGIN --debut de la simulation temps t=0ns
            port_a_i <= "10000000"; -- Dilswitch 1 = 128
            port_b_i <= "01111111"; -- Dilswitch 2 = 127
     -- Horloge:
-           sim_cycle(200); -- Attente pour boucle compl te
+           sim_cycle(MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 128
@@ -238,14 +248,52 @@ BEGIN --debut de la simulation temps t=0ns
     -- Etats a verifier:
            test_vecteur(port_a_o,"11111111",17); -- Bargraphe 1 == 255 
            test_vecteur(port_b_o,"00000000",18); -- 7Seg == OFF
+           
+    -----------------------------------------------------------------
+    -- Test 10 : Débordement à 257 (Reste 1 avec carry)
+    -- Changements:
+           port_a_i <= "11111111"; -- Dilswitch 1 = 255
+           port_b_i <= "00000010"; -- Dilswitch 2 = 2
+    -- Horloge:
+           sim_cycle(MAX_LOOP_CYCLES);
+    -- Etats connus:
+           -- reset inactif
+           -- Dilswitch 1 = 255
+           -- Dilswitch 2 = 2
+    -- Etats a verifier:
+           test_vecteur(port_a_o,"00000001",19); -- Bargraphe 1 == 1 (257 - 256)
+           test_vecteur(port_b_o,"10111001",20); -- 7Seg == "C"
+
+    -----------------------------------------------------------------
+    -- Test 11 : Valeurs input maximum
+    -- Changements:
+           port_a_i <= "11111111"; -- Dilswitch 1 = 255
+           port_b_i <= "11111111"; -- Dilswitch 2 = 255
+    -- Horloge:
+           sim_cycle(MAX_LOOP_CYCLES);
+    -- Etats connus:
+           -- reset inactif
+           -- Dilswitch 1 = 255
+           -- Dilswitch 2 = 255
+    -- Etats a verifier:
+           test_vecteur(port_a_o,"11111110",21); -- Bargraphe 1 == 254 (510 - 256)
+           test_vecteur(port_b_o,"10111001",22); -- 7Seg == "C"
                  
     -- FIXME TAH Manque un test ou l'on est à 257 après addition  pour être sur que ça recommence à 1 malgré le carry et pk pas le 255+255 aussi 
     -- (sert à rien mais vérifie en plus que tout fonctionne)
+    -- => FIXED, test 10 et 11
     
     -- REFLEXION TAH, SVG Est-ce qu'il faut toujours faire 200 cycles ou on fait uniquement le nécessaie ?
+        -- ==> ajout CONST (ligne 38)
     -- Plus chiant je l'accord mais plus correct. Peut-être demander à la prof
+        -- ==> Demander (mail ou attendre mardi ?)
     -- Si on conserve tel quel, il faut documenter le pk du comment et peut-être même mettre une const dans les tests pour pouvoir changer facilement les cycles d'horloge
+        -- ==> Ajout const & commentaires d'expliquation (ligne 38)
+        
+     -- REFLEXION TAH, SVG Est-ce que l'ordre des tests est le bon ? Faudrait-il initaliser avec deux valeur arbitraires plus grande pour vérifier d'autres scénarios avec le reset actif ?
     
+     -- FIXME TAH, SVG Chez TAH, certains accents (e aigu) ont sauté (cf ligne 206 "V rification" au lieu de "Vérification", à verifier et corriger avant envoie final
+     
 	sim_end <= TRUE;
 	wait;
 
