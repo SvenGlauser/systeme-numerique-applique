@@ -36,13 +36,14 @@ SIGNAL clk_gen      : std_logic := '0';
 
 
 -- Constante pour le temps d'attente maximum d'une boucle du processeur
-CONSTANT MAX_LOOP_CYCLES : INTEGER := 200;
--- Arithmétique:
--- Le séquenceur nécessite 3 cycles d'horloge par instruction (FETCH, DECODE, EXECUTE).
--- Le chemin le plus long dans la ROM correspond à l'affichage du caractère 'F' (15).
--- Ce chemin exécute 48 instructions (Initialisation: 5, Masquage, décallage de bits: 6, Boucle DEC/BZ1 de: 15x2=31, Affichage et loop: 6).
--- Temps minimum théorique : 48 instructions * 3 cycles = 144 cycles.
--- La constante est fixée à 200 cycles pour inclure une marge de sécurité en cas de futurs ajouts d'instructions dans la ROM sans casser les tests.
+CONSTANT MAX_LOOP_CYCLES : INTEGER := 400;
+-- Arithmetique:
+-- Le séquenceur necessite 3 cycles d'horloge par instruction (FETCH, DECODE, EXECUTE).
+-- Le chemin le plus long dans la ROM correspond à l'affichage du caractere "F" (15).
+-- Ce chemin execute 48 instructions (Initialisation: 5, Masquage, decallage de bits: 6, Boucle DEC/BZ1: 15x2=31, Affichage et loop: 6).
+-- Temps minimum theorique : 48 instructions * 3 cycles = 144 cycles.
+-- On double ce minimum pour eviter le débordement du test precedent sur le nouveau test : 144 cycles * 2  = 288 cycles
+-- La constante est fixee à 400 cycles pour inclure une marge de sécurite en cas de futurs ajouts d'instructions dans la ROM sans casser les tests.
 
 BEGIN
 
@@ -278,22 +279,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Etats a verifier:
            test_vecteur(port_a_o,"11111110",21); -- Bargraphe 1 == 254 (510 - 256)
            test_vecteur(port_b_o,"10111001",22); -- 7Seg == "C"
-                 
-    -- FIXME TAH Manque un test ou l'on est à 257 après addition  pour être sur que ça recommence à 1 malgré le carry et pk pas le 255+255 aussi 
-    -- (sert à rien mais vérifie en plus que tout fonctionne)
-    -- => FIXED, test 10 et 11
-    
-    -- REFLEXION TAH, SVG Est-ce qu'il faut toujours faire 200 cycles ou on fait uniquement le nécessaie ?
-        -- ==> ajout CONST (ligne 38)
-    -- Plus chiant je l'accord mais plus correct. Peut-être demander à la prof
-        -- ==> Demander (mail ou attendre mardi ?)
-    -- Si on conserve tel quel, il faut documenter le pk du comment et peut-être même mettre une const dans les tests pour pouvoir changer facilement les cycles d'horloge
-        -- ==> Ajout const & commentaires d'expliquation (ligne 38)
-        
-     -- REFLEXION TAH, SVG Est-ce que l'ordre des tests est le bon ? Faudrait-il initaliser avec deux valeur arbitraires plus grande pour vérifier d'autres scénarios avec le reset actif ?
-    
-     -- FIXME TAH, SVG Chez TAH, certains accents (e aigu) ont sauté (cf ligne 206 "V rification" au lieu de "Vérification", à verifier et corriger avant envoie final
-     
+                          
 	sim_end <= TRUE;
 	wait;
 
