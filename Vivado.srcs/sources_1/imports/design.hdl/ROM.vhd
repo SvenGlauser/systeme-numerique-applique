@@ -62,7 +62,7 @@ architecture Behavioral of ROM is
     constant SEG_B : std_logic_vector(7 downto 0) := "11111100";
     constant SEG_C : std_logic_vector(7 downto 0) := "10111001";
      -- Version en minuscule pour ne pas confondre le D avec 0
-    constant SEG_D : std_logic_vector(7 downto 0) := "10111110";
+    constant SEG_D : std_logic_vector(7 downto 0) := "11011110";
     constant SEG_E : std_logic_vector(7 downto 0) := "11111001";
     constant SEG_F : std_logic_vector(7 downto 0) := "11110001";
     
