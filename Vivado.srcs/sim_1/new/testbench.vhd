@@ -14,7 +14,9 @@ COMPONENT nanoControleur
             port_a_i : IN std_logic_vector(7 downto 0);
             port_a_o : OUT std_logic_vector(7 downto 0);
             port_b_i : IN std_logic_vector(7 downto 0);
-            port_b_o : OUT std_logic_vector(7 downto 0)
+            port_b_o : OUT std_logic_vector(7 downto 0);
+            port_c_i : IN std_logic_vector(7 downto 0);
+            port_c_o : OUT std_logic_vector(7 downto 0)
 			);
 END COMPONENT;
 
@@ -24,9 +26,11 @@ SIGNAL clk_i : std_logic;
 SIGNAL reset_i : std_logic;
 SIGNAL port_a_i : std_logic_vector(7 downto 0);
 SIGNAL port_b_i : std_logic_vector(7 downto 0);
+SIGNAL port_c_i : std_logic_vector(7 downto 0);
 --Outputs
 SIGNAL port_a_o : std_logic_vector(7 downto 0);
 SIGNAL port_b_o : std_logic_vector(7 downto 0);
+SIGNAL port_c_o : std_logic_vector(7 downto 0);
 
 --signaux propres au testbench
 SIGNAL sim_end      : BOOLEAN   := FALSE;
@@ -54,8 +58,10 @@ uut: nanoControleur
 				reset_i => reset_i,
 				port_a_i => port_a_i,
 				port_b_i => port_b_i,
+				port_c_i => port_c_i,
 				port_a_o => port_a_o,
-				port_b_o => port_b_o
+				port_b_o => port_b_o,
+				port_c_o => port_c_o
 				);
 
 --********** PROCESS "clk_gengen" **********
@@ -279,6 +285,8 @@ BEGIN --debut de la simulation temps t=0ns
     -- Etats a verifier:
            test_vecteur(port_a_o,"11111110",21); -- Bargraphe 1 == 254 (510 - 256)
            test_vecteur(port_b_o,"10111001",22); -- 7Seg == "C"
+                   
+    -- FIXME Tous les cas tests du 7 seg de 0 -> F
                           
 	sim_end <= TRUE;
 	wait;

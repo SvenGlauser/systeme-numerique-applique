@@ -59,23 +59,37 @@ begin
   if reset_i = '0' then
 	state <= sRESET;
   elsif rising_edge(clk_i) then
-    
+
     case state is
     
       when sRESET =>
-     	state <= sIR_LOAD;
+     	  state <= sIR_LOAD;
         
       when sIR_LOAD =>
-		state <= sIR_DECODE;
+		    state <= sIR_DECODE;
       
       when sIR_DECODE =>
-        state <= sOPCODE_DECODE;
+      -- FIXME SVG Ici car a cause du IRegistrer qui a un rising edge, l'opcode et connue pour la premiÃ¨re fois ici
+      -- Trouver une solution pour corriger Ã§a
+        case opcode_i is
+        -- Dans le cas d'un opcode correspondant ï¿½ un branchement pas besoin de dï¿½codï¿½ l'instruction
+          when BZ0 | BZ1 |
+                BC0 | BC1 | 
+                BN0 | BN1 |
+                BV0 | BV1 |
+                BRA =>
+            if state = sIR_DECODE then
+              state <= sIR_LOAD;  
+            end if;  
+          when others => 
+            state <= sOPCODE_DECODE;
+        end case;
         
       when sOPCODE_DECODE =>
         state <= sIR_LOAD;
 
       when others =>
-        -- Erreur, état non prévus. Reset du séquenceur
+        -- Erreur, ï¿½tat non prï¿½vus. Reset du sï¿½quenceur
        	state       <= sRESET;
       
     end case;
@@ -84,9 +98,9 @@ begin
   
 end process;
 
---ASSIGNATION COMBINATOIRE DES SORTIE EN FONCTION DE L'ETAT (STATE) et pour certaines sorties des entrées
+--ASSIGNATION COMBINATOIRE DES SORTIE EN FONCTION DE L'ETAT (STATE) et pour certaines sorties des entrï¿½es
 
-PC_load_o <= '1' WHEN state = sOPCODE_DECODE ELSE '0';
+PC_load_o <= '1' WHEN state = sIR_DECODE ELSE '0';
 
 IR_load_o <= '1' WHEN state = sIR_LOAD ELSE '0';
 
@@ -97,7 +111,7 @@ data_wr_o <= '1' WHEN state = sOPCODE_DECODE AND opcode_i = STOREaddr ELSE '0';
 -- PC_inc_o
 P2:process(state,opcode_i,CCR_i)
 begin
-	if state = sOPCODE_DECODE then
+	if state = sIR_DECODE then
 		
 		PC_inc_o <= '1';
 		
@@ -149,26 +163,29 @@ end process;
 P3:process(state,opcode_i)
 begin
 	if state = sIR_DECODE then	
-       -- sélection des opérandes en fonction de l'opcode
+       -- sï¿½lection des opï¿½randes en fonction de l'opcode
         case opcode_i is
-          -- 1 opérande
+          -- 1 opï¿½rande
           when ROLaccu   | RORaccu |
                INCaccu   | 
                DECaccu   | 
-               NEGaccu     =>
+               NEGaccu   |
+               SEGaccu  =>
             oper_sel_o <= MUX_ACCU;
 
        	  when LOADconst |
-               NEGconst    =>
+               NEGconst  |
+               SEGconst  =>
             oper_sel_o <= MUX_CONST;
 
           when LOADaddr |
                INCaddr  |
                DECaddr  |
-               NEGaddr    =>
+               NEGaddr  |
+               SEGaddr  =>
             oper_sel_o <= MUX_DATA;
             
-          -- 2 opérandes
+          -- 2 opï¿½randes
        	  when ANDconst | ORconst   | XORconst |
                ADDconst | ADCconst  =>
             oper_sel_o <= MUX_ACCU_CONST;
@@ -196,10 +213,11 @@ begin
                ORconst  | ORaddr    |
                XORconst | XORaddr   |
                RORaccu  | ROLaccu   |
-               ADDconst | ADDaddr   | ADCaddr | ADCconst |
+               ADDconst | ADDaddr   | ADCaddr  | ADCconst |
                INCaccu  | INCaddr   |
                DECaccu  | DECaddr   |
-               NEGaccu  | NEGaddr   | NEGconst =>
+               NEGaccu  | NEGaddr   | NEGconst |
+               SEGaccu  | SEGaddr   | SEGconst =>
           	Accu_load_o <= '1'; 
             
           when others =>
@@ -221,10 +239,11 @@ begin
                ORconst  | ORaddr    |
                XORconst | XORaddr   |
                RORaccu  | ROLaccu   |
-               ADDconst | ADDaddr   | ADCaddr | ADCconst |
+               ADDconst | ADDaddr   | ADCaddr  | ADCconst |
                INCaccu  | INCaddr   |
                DECaccu  | DECaddr   |
-               NEGaccu  | NEGaddr   | NEGconst =>
+               NEGaccu  | NEGaddr   | NEGconst |
+               SEGaccu  | SEGaddr   | SEGconst =>
           	CCR_load_o <= '1';
           	
           when SETC | CLRC | TRFNC =>

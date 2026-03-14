@@ -41,6 +41,29 @@ end entity ALU;
 
 architecture Behavioral of ALU is
 
+  -- 7 segments valeur en binaire
+  -- Le premier bit (7) est utilisé pour activer ou désactivé le 7 segments
+  -- SEG_N correspond à un 7 segments désactivé
+  constant SEG_N : std_logic_vector(7 downto 0) := "00000000";
+  constant SEG_0 : std_logic_vector(7 downto 0) := "10111111";
+  constant SEG_1 : std_logic_vector(7 downto 0) := "10000110";
+  constant SEG_2 : std_logic_vector(7 downto 0) := "11011011";
+  constant SEG_3 : std_logic_vector(7 downto 0) := "11001111";
+  constant SEG_4 : std_logic_vector(7 downto 0) := "11100110";
+  constant SEG_5 : std_logic_vector(7 downto 0) := "11101101";
+  constant SEG_6 : std_logic_vector(7 downto 0) := "11111101";
+  constant SEG_7 : std_logic_vector(7 downto 0) := "10000111";
+  constant SEG_8 : std_logic_vector(7 downto 0) := "11111111";
+  constant SEG_9 : std_logic_vector(7 downto 0) := "11101111";
+  constant SEG_A : std_logic_vector(7 downto 0) := "11110111";
+  -- Version en minuscule pour ne pas confondre le B avec 8
+  constant SEG_B : std_logic_vector(7 downto 0) := "11111100";
+  constant SEG_C : std_logic_vector(7 downto 0) := "10111001";
+  -- Version en minuscule pour ne pas confondre le D avec 0
+  constant SEG_D : std_logic_vector(7 downto 0) := "11011110";
+  constant SEG_E : std_logic_vector(7 downto 0) := "11111001";
+  constant SEG_F : std_logic_vector(7 downto 0) := "11110001";
+    
   signal uALU_C     : std_logic_vector(8 DOWNTO 0);
   signal CCR_mask   : std_logic_vector(3 downto 0);
   signal flag_Z		: std_logic;
@@ -116,7 +139,30 @@ begin
       uALU_C <= STD_LOGIC_VECTOR(UNSIGNED('0' & operande1_i) -1);
       CCR_mask(Cidx) <= '1';
       CCR_mask(Zidx) <= '1';
-      CCR_mask(Nidx) <= '1';        
+      CCR_mask(Nidx) <= '1';
+          
+    when SEGaccu | SEGconst | SEGaddr =>
+      case operande1_i is
+        when X"00" => uALU_C <= '0' & SEG_0;
+        when X"01" => uALU_C <= '0' & SEG_1;
+        when X"02" => uALU_C <= '0' & SEG_2;
+        when X"03" => uALU_C <= '0' & SEG_3;
+        when X"04" => uALU_C <= '0' & SEG_4;
+        when X"05" => uALU_C <= '0' & SEG_5;
+        when X"06" => uALU_C <= '0' & SEG_6;
+        when X"07" => uALU_C <= '0' & SEG_7;
+        when X"08" => uALU_C <= '0' & SEG_8;
+        when X"09" => uALU_C <= '0' & SEG_9;
+        when X"0A" => uALU_C <= '0' & SEG_A;
+        when X"0B" => uALU_C <= '0' & SEG_B;
+        when X"0C" => uALU_C <= '0' & SEG_C;
+        when X"0D" => uALU_C <= '0' & SEG_D;
+        when X"0E" => uALU_C <= '0' & SEG_E;
+        when X"0F" => uALU_C <= '0' & SEG_F;
+        when others => uALU_C <= '0' & SEG_N;
+      end case;
+      CCR_mask(Zidx) <= '1';
+      CCR_mask(Nidx) <= '1';
 
     when others =>
      null;         -- Les valeurs par défaut sont mises avant le case

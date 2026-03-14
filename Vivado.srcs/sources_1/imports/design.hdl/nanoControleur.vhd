@@ -31,7 +31,9 @@ entity nanoControleur is
     port_a_i : in     std_logic_vector(7 downto 0);
     port_a_o : out    std_logic_vector(7 downto 0);
     port_b_i : in     std_logic_vector(7 downto 0);
-    port_b_o : out    std_logic_vector(7 downto 0));
+    port_b_o : out    std_logic_vector(7 downto 0);
+    port_c_i : in     std_logic_vector(7 downto 0);
+    port_c_o : out    std_logic_vector(7 downto 0));
 end entity nanoControleur;
 
 --------------------------------------------------------------------------------
@@ -43,6 +45,7 @@ architecture Structural of nanoControleur is
 
   signal loc_port_a_i : std_logic_vector(7 downto 0);
   signal loc_port_b_i : std_logic_vector(7 downto 0);
+  signal loc_port_c_i : std_logic_vector(7 downto 0);
   signal loc_wr       : std_logic;
   signal loc_data_i   : std_logic_vector(7 downto 0);
   signal loc_PC       : std_logic_vector(7  downto 0);
@@ -52,6 +55,7 @@ architecture Structural of nanoControleur is
   signal loc_addr_o   : std_logic_vector(7  downto 0);
   signal loc_cs_a     : std_logic;
   signal loc_cs_b     : std_logic;
+  signal loc_cs_c     : std_logic;
   signal loc_cs_ram   : std_logic;
 
   component nanoProcesseur
@@ -77,10 +81,12 @@ architecture Structural of nanoControleur is
       RAM_data_i    : in     std_logic_vector(7 downto 0);
       port_a_data_i : in     std_logic_vector(7 downto 0);
       port_b_data_i : in     std_logic_vector(7 downto 0);
+      port_c_data_i : in     std_logic_vector(7 downto 0);
       data_o        : out    std_logic_vector(7 downto 0);
       cs_ram_i      : in     std_logic;
       cs_port_a_i   : in     std_logic;
-      cs_port_b_i   : in     std_logic);
+      cs_port_b_i   : in     std_logic;
+      cs_port_c_i   : in     std_logic);
   end component Data_Multiplexer;
 
   component RAM
@@ -108,12 +114,14 @@ architecture Structural of nanoControleur is
       addr_i      : in     std_logic_vector(7 downto 0);
       cs_port_a_o : out    std_logic;
       cs_port_b_o : out    std_logic;
+      cs_port_c_o : out    std_logic;
       cs_ram_o    : out    std_logic);
   end component Address_Decode;
 
 begin
   loc_port_a_i <= port_a_i;
   loc_port_b_i <= port_b_i;
+  loc_port_c_i <= port_c_i;
 
   nPr_inst: nanoProcesseur
     port map(
@@ -136,10 +144,12 @@ begin
       RAM_data_i    => loc_data_ram,
       port_a_data_i => loc_port_a_i,
       port_b_data_i => loc_port_b_i,
+      port_c_data_i => loc_port_c_i,
       data_o        => loc_data_i,
       cs_ram_i      => loc_cs_ram,
       cs_port_a_i   => loc_cs_a,
-      cs_port_b_i   => loc_cs_b);
+      cs_port_b_i   => loc_cs_b,
+      cs_port_c_i   => loc_cs_c);
 
   RAM_inst: RAM
     port map(
@@ -168,11 +178,21 @@ begin
       data_i  => loc_data_o,
       data_o  => port_b_o);
 
+  Port_c_Out_inst: Output_Register
+    port map(
+      clk_i   => clk_i,
+      reset_i => reset_i,
+      cs_i    => loc_cs_c,
+      load_i  => loc_wr,
+      data_i  => loc_data_o,
+      data_o  => port_c_o);
+
   Add_Dec_inst: Address_Decode
     port map(
       addr_i      => loc_addr_o,
       cs_port_a_o => loc_cs_a,
       cs_port_b_o => loc_cs_b,
+      cs_port_c_o => loc_cs_c,
       cs_ram_o    => loc_cs_ram);
 
 end architecture Structural ; -- of nanoControleur

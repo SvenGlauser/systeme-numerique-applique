@@ -59,5 +59,20 @@ set_property PACKAGE_PIN Y21   [get_ports port_b_o[4]]; set_property IOSTANDARD 
 set_property PACKAGE_PIN AB22  [get_ports port_b_o[5]]; set_property IOSTANDARD LVCMOS33 [get_ports port_b_o[5]]
 set_property PACKAGE_PIN AA21  [get_ports port_b_o[6]]; set_property IOSTANDARD LVCMOS33 [get_ports port_b_o[6]]
 set_property PACKAGE_PIN AB20  [get_ports port_b_o[7]]; set_property IOSTANDARD LVCMOS33 [get_ports port_b_o[7]]
+--FIXME 2 choses sur AB20
+
+set_property PACKAGE_PIN AA20  [get_ports port_c_o[0]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_o[0]]
+set_property PACKAGE_PIN AB20  [get_ports port_c_o[1]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_o[1]]
+set_property PACKAGE_PIN P20   [get_ports port_c_o[2]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_o[2]]
+set_property PACKAGE_PIN P19   [get_ports port_c_o[3]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_o[3]]
+set_property PACKAGE_PIN A18   [get_ports port_c_o[4]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_o[4]]
+set_property PACKAGE_PIN B20   [get_ports port_c_o[5]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_o[5]]
+set_property PACKAGE_PIN A20   [get_ports port_c_o[6]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_o[6]]
+set_property PACKAGE_PIN B21   [get_ports port_c_o[7]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_o[7]]
+
+set_property PACKAGE_PIN U21   [get_ports port_c_i[0]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_i[0]]
+set_property PACKAGE_PIN V20   [get_ports port_c_i[1]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_i[1]]
+set_property PACKAGE_PIN W20   [get_ports port_c_i[2]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_i[2]]
+set_property PACKAGE_PIN U20   [get_ports port_c_i[3]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_i[3]]
 
 create_clock -period 10.000 -name clk_i -waveform {0.000 5.000}

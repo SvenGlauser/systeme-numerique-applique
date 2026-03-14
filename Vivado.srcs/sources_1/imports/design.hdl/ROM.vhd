@@ -43,29 +43,6 @@ architecture Behavioral of ROM is
     constant VAR_1  : std_logic_vector(7 downto 0) := X"E0";
     constant VAR_2  : std_logic_vector(7 downto 0) := X"E1";
     
-    -- 7 segments valeur en binaire
-    -- Le premier bit (7) est utilisé pour activer ou désactivé le 7 segments
-    -- SEG_N correspond à un 7 segments désactivé
-    constant SEG_N : std_logic_vector(7 downto 0) := "00000000";
-    constant SEG_0 : std_logic_vector(7 downto 0) := "10111111";
-    constant SEG_1 : std_logic_vector(7 downto 0) := "10000110";
-    constant SEG_2 : std_logic_vector(7 downto 0) := "11011011";
-    constant SEG_3 : std_logic_vector(7 downto 0) := "11001111";
-    constant SEG_4 : std_logic_vector(7 downto 0) := "11100110";
-    constant SEG_5 : std_logic_vector(7 downto 0) := "11101101";
-    constant SEG_6 : std_logic_vector(7 downto 0) := "11111101";
-    constant SEG_7 : std_logic_vector(7 downto 0) := "10000111";
-    constant SEG_8 : std_logic_vector(7 downto 0) := "11111111";
-    constant SEG_9 : std_logic_vector(7 downto 0) := "11101111";
-    constant SEG_A : std_logic_vector(7 downto 0) := "11110111";
-    -- Version en minuscule pour ne pas confondre le B avec 8
-    constant SEG_B : std_logic_vector(7 downto 0) := "11111100";
-    constant SEG_C : std_logic_vector(7 downto 0) := "10111001";
-     -- Version en minuscule pour ne pas confondre le D avec 0
-    constant SEG_D : std_logic_vector(7 downto 0) := "11011110";
-    constant SEG_E : std_logic_vector(7 downto 0) := "11111001";
-    constant SEG_F : std_logic_vector(7 downto 0) := "11110001";
-    
     -- INFOS UTILES
     -- Port_A : Input  == Dilswitch 1
     -- Port_A : Output == Bargraphe 1
@@ -80,119 +57,39 @@ begin
                 STOREaddr     & VAR_1           when  X"01",  -- Sauvegarder dans la RAM
                 LOADaddr      & PORT_B          when  X"02",  -- Charger dans l'accumulateur le port B
                 STOREaddr     & VAR_2           when  X"03",  -- Sauvegarder dans la RAM
-                BZ0           & X"4F"           when  X"04",  -- Branchement si != 0
+                BZ0           & X"10"           when  X"04",  -- Branchement si != 0
                 
                 -- Cas B == 0
                 LOADaddr      & VAR_1           when  X"05",  -- Sauvegarder dans la RAM
-                ANDconst      & X"F0"           when  X"06",
+                RORaccu       & X"00"           when  X"06",
                 RORaccu       & X"00"           when  X"07",
                 RORaccu       & X"00"           when  X"08",
                 RORaccu       & X"00"           when  X"09",
-                RORaccu       & X"00"           when  X"0A",  -- Si les 4 bits de points forts == ...
-                BZ1           & X"2B"           when  X"0B",  -- 0
-                DECaccu       & X"00"           when  X"0C",
-                BZ1           & X"2D"           when  X"0D",  -- 1        
-                DECaccu       & X"00"           when  X"0E",
-                BZ1           & X"2F"           when  X"0F",  -- 2
-                DECaccu       & X"00"           when  X"10",
-                BZ1           & X"31"           when  X"11",  -- 3
-                DECaccu       & X"00"           when  X"12",
-                BZ1           & X"33"           when  X"13",  -- 4
-                DECaccu       & X"00"           when  X"14",
-                BZ1           & X"35"           when  X"15",  -- 5
-                DECaccu       & X"00"           when  X"16",
-                BZ1           & X"37"           when  X"17",  -- 6
-                DECaccu       & X"00"           when  X"18",
-                BZ1           & X"39"           when  X"19",  -- 7
-                DECaccu       & X"00"           when  X"1A",
-                BZ1           & X"3B"           when  X"1B",  -- 8
-                DECaccu       & X"00"           when  X"1C",
-                BZ1           & X"3D"           when  X"1D",  -- 9
-                DECaccu       & X"00"           when  X"1E",
-                BZ1           & X"3F"           when  X"1F",  -- 10
-                DECaccu       & X"00"           when  X"20",
-                BZ1           & X"41"           when  X"21",  -- 11
-                DECaccu       & X"00"           when  X"22",
-                BZ1           & X"43"           when  X"23",  -- 12
-                DECaccu       & X"00"           when  X"24", 
-                BZ1           & X"45"           when  X"25",  -- 13
-                DECaccu       & X"00"           when  X"26",
-                BZ1           & X"47"           when  X"27",  -- 14
-                DECaccu       & X"00"           when  X"28",
-                BZ1           & X"49"           when  X"29",  -- 15
-                BRA           & X"4B"           when  X"2A",  -- Ce cas ne doit jamais arriver mais on le gère pour éviter les problèmes
-                
-                -- Cas A == 0
-                LOADconst     & SEG_0           when  X"2B",  -- Load de la valeur à afficher sur les 7 segments
-                BRA           & X"4B"           when  X"2C",  
-                -- Cas A == 1
-                LOADconst     & SEG_1           when  X"2D",  -- Load de la valeur à afficher sur les 7 segments
-                BRA           & X"4B"           when  X"2E",  
-                -- Cas A == 2
-                LOADconst     & SEG_2           when  X"2F",  -- Load de la valeur à afficher sur les 7 segments
-                BRA           & X"4B"           when  X"30",  
-                -- Cas A == 3
-                LOADconst     & SEG_3           when  X"31",  -- Load de la valeur à afficher sur les 7 segments
-                BRA           & X"4B"           when  X"32", 
-                -- Cas A == 4
-                LOADconst     & SEG_4           when  X"33",  -- Load de la valeur à afficher sur les 7 segmentssegments
-                BRA           & X"4B"           when  X"34", 
-                -- Cas A == 5
-                LOADconst     & SEG_5           when  X"35",  -- Load de la valeur à afficher sur les 7 segments
-                BRA           & X"4B"           when  X"36",
-                -- Cas A == 6
-                LOADconst     & SEG_6           when  X"37",  -- Load de la valeur à afficher sur les 7 segments
-                BRA           & X"4B"           when  X"38",
-                -- Cas A == 7
-                LOADconst     & SEG_7           when  X"39",  -- Load de la valeur à afficher sur les 7 segments
-                BRA           & X"4B"           when  X"3A",
-                -- Cas A == 8
-                LOADconst     & SEG_8           when  X"3B",  -- Load de la valeur à afficher sur les 7 segments
-                BRA           & X"4B"           when  X"3C",
-                -- Cas A == 9
-                LOADconst     & SEG_9           when  X"3D",  -- Load de la valeur à afficher sur les 7 segments
-                BRA           & X"4B"           when  X"3E",
-                -- Cas A == 10
-                LOADconst     & SEG_A           when  X"3F",  -- Load de la valeur à afficher sur les 7 segments
-                BRA           & X"4B"           when  X"40",
-                -- Cas A == 11
-                LOADconst     & SEG_B           when  X"41",  -- Load de la valeur à afficher sur les 7 segments
-                BRA           & X"4B"           when  X"42", 
-                -- Cas A == 12
-                LOADconst     & SEG_C           when  X"43",  -- Load de la valeur à afficher sur les 7 segments
-                BRA           & X"4B"           when  X"44",
-                -- Cas A == 13
-                LOADconst     & SEG_D           when  X"45",  -- Load de la valeur à afficher sur les 7 segments
-                BRA           & X"4B"           when  X"46",  
-                -- Cas A == 14
-                LOADconst     & SEG_E           when  X"47",  -- Load de la valeur à afficher sur les 7 segments
-                BRA           & X"4B"           when  X"48",
-                -- Cas A == 15
-                LOADconst     & SEG_F           when  X"49",  -- Load de la valeur à afficher sur les 7 segments
-                BRA           & X"4B"           when  X"4A",
+                ANDconst      & X"0F"           when  X"0A",
+                SEGaccu       & X"00"           when  X"0B",
                 
                 -- Assignation
-                STOREaddr     & PORT_B          when  X"4B",  -- Stocker cette valeur sur le 7 segments
-                LOADaddr      & VAR_1           when  X"4C",  -- Reprise de la RAM
-                STOREaddr     & PORT_A          when  X"4D",  -- Sauvegarder sur le port A
-                BRA           & X"00"           when  X"4E",
+                STOREaddr     & PORT_B          when  X"0C",  -- Stocker cette valeur sur le 7 segments
+                LOADaddr      & VAR_1           when  X"0D",  -- Reprise de la RAM
+                STOREaddr     & PORT_A          when  X"0E",  -- Sauvegarder sur le port A
+                BRA           & X"00"           when  X"0F",
 
                 -- Cas B != 0
-                LOADaddr      & VAR_1           when  X"4F",  -- Reprise de la RAM de la var 1
-                ADDaddr       & VAR_2           when  X"50",  -- Ajout depuis la RAM de la var 2
-                STOREaddr     & PORT_A          when  X"51",  -- Sauvegarder sur le port A
+                LOADaddr      & VAR_1           when  X"10",  -- Reprise de la RAM de la var 1
+                ADDaddr       & VAR_2           when  X"11",  -- Ajout depuis la RAM de la var 2
+                STOREaddr     & PORT_A          when  X"12",  -- Sauvegarder sur le port A
                 
-                BC0           & X"56"           when  X"52",
+                BC0           & X"17"           when  X"13",
                 
                 -- Cas avec carry           
-                LOADconst     & SEG_C           when  X"53",  -- Load de la constante qui affiche C(12 en hex)
-                STOREaddr     & PORT_B          when  X"54",  -- Sauvegarder sur le port A
-                BRA           & X"00"           when  X"55",
+                SEGconst      & X"0C"           when  X"14",  -- Load de la constante qui affiche C(12 en hex)
+                STOREaddr     & PORT_B          when  X"15",  -- Sauvegarder sur le port A
+                BRA           & X"00"           when  X"16",
 
                 -- Cas sans carry
-                LOADconst     & SEG_N           when  X"56",  -- Load de la constante qui disable le 7 seg
-                STOREaddr     & PORT_B          when  X"57",  -- Sauvegarder sur le port A
-                BRA           & X"00"           when  X"58",                
+                SEGconst      & X"FF"           when  X"17",  -- Load de la constante qui disable le 7 seg
+                STOREaddr     & PORT_B          when  X"18",  -- Sauvegarder sur le port A
+                BRA           & X"00"           when  X"19",                
 
                 -- END IF on B
                 BRA           & X"FF"           when  others;

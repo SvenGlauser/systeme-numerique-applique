@@ -67,7 +67,10 @@ package nanoProcesseur_package is
   constant BV1        : std_logic_vector(5 downto 0) := "011111";       
   constant BN0        : std_logic_vector(5 downto 0) := "100000";       
   constant BN1        : std_logic_vector(5 downto 0) := "100001";       
-  constant BRA        : std_logic_vector(5 downto 0) := "100010";  
+  constant BRA        : std_logic_vector(5 downto 0) := "100010";       
+  constant SEGaccu    : std_logic_vector(5 downto 0) := "100011";       
+  constant SEGconst   : std_logic_vector(5 downto 0) := "100100";       
+  constant SEGaddr    : std_logic_vector(5 downto 0) := "100101";  
   constant NOP        : std_logic_vector(5 downto 0) := "111111";
 
   -- Selection des opérandes
