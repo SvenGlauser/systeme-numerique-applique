@@ -70,15 +70,13 @@ begin
       
       when sIR_DECODE =>
         case opcode_i is
-        -- Dans le cas d'un opcode correspondant � un branchement pas besoin de d�cod� l'instruction
+          -- Dans le cas d'un opcode correspondant a un branchement pas besoin de decode l'instruction
           when BZ0 | BZ1 |
-                BC0 | BC1 | 
-                BN0 | BN1 |
-                BV0 | BV1 |
-                BRA =>
-            if state = sIR_DECODE then
-              state <= sIR_LOAD;  
-            end if;  
+               BC0 | BC1 | 
+               BN0 | BN1 |
+               BV0 | BV1 |
+               BRA =>
+            state <= sIR_LOAD;
           when others => 
             state <= sOPCODE_DECODE;
         end case;
@@ -87,7 +85,7 @@ begin
         state <= sIR_LOAD;
 
       when others =>
-        -- Erreur, �tat non pr�vus. Reset du s�quenceur
+        -- Erreur, etat non prevus. Reset du sequenceur
        	state       <= sRESET;
       
     end case;
@@ -96,7 +94,7 @@ begin
   
 end process;
 
---ASSIGNATION COMBINATOIRE DES SORTIE EN FONCTION DE L'ETAT (STATE) et pour certaines sorties des entr�es
+--ASSIGNATION COMBINATOIRE DES SORTIE EN FONCTION DE L'ETAT (STATE) et pour certaines sorties des entrees
 
 PC_load_o <= '1' WHEN state = sIR_DECODE ELSE '0';
 
@@ -161,9 +159,9 @@ end process;
 P3:process(state,opcode_i)
 begin
 	if state = sIR_DECODE then	
-       -- s�lection des op�randes en fonction de l'opcode
+       -- selection des operandes en fonction de l'opcode
         case opcode_i is
-          -- 1 op�rande
+          -- 1 operande
           when ROLaccu   | RORaccu |
                INCaccu   | 
                DECaccu   | 
@@ -183,7 +181,7 @@ begin
                SEGaddr  =>
             oper_sel_o <= MUX_DATA;
             
-          -- 2 op�randes
+          -- 2 operandes
        	  when ANDconst | ORconst   | XORconst |
                ADDconst | ADCconst  =>
             oper_sel_o <= MUX_ACCU_CONST;

@@ -51,4 +51,10 @@ set_property PACKAGE_PIN V20   [get_ports port_c_i[1]]; set_property IOSTANDARD 
 set_property PACKAGE_PIN W20   [get_ports port_c_i[2]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_i[2]]
 set_property PACKAGE_PIN U20   [get_ports port_c_i[3]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_i[3]]
 
+# Port vide utilisé pour linker les signaux sinon erreur
+set_property PACKAGE_PIN H13   [get_ports port_c_i[4]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_i[4]]
+set_property PACKAGE_PIN J14   [get_ports port_c_i[5]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_i[5]]
+set_property PACKAGE_PIN M17   [get_ports port_c_i[6]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_i[6]]
+set_property PACKAGE_PIN K13   [get_ports port_c_i[7]]; set_property IOSTANDARD LVCMOS33 [get_ports port_c_i[7]]
+
 create_clock -period 10.000 -name clk_i -waveform {0.000 5.000}
