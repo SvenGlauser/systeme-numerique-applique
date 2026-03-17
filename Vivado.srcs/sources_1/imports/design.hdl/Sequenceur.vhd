@@ -69,8 +69,6 @@ begin
 		    state <= sIR_DECODE;
       
       when sIR_DECODE =>
-      -- FIXME SVG Ici car a cause du IRegistrer qui a un rising edge, l'opcode et connue pour la première fois ici
-      -- Trouver une solution pour corriger ça
         case opcode_i is
         -- Dans le cas d'un opcode correspondant � un branchement pas besoin de d�cod� l'instruction
           when BZ0 | BZ1 |
