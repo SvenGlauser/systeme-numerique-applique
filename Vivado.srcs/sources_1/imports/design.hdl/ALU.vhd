@@ -42,27 +42,27 @@ end entity ALU;
 architecture Behavioral of ALU is
 
   -- 7 segments valeur en binaire
-  -- Le premier bit (7) est utilisé pour activer ou désactivé le 7 segments
+  -- Le premier bit (7) est utilisé pour le points
   -- SEG_N correspond à un 7 segments désactivé
   constant SEG_N : std_logic_vector(7 downto 0) := "00000000";
-  constant SEG_0 : std_logic_vector(7 downto 0) := "10111111";
-  constant SEG_1 : std_logic_vector(7 downto 0) := "10000110";
-  constant SEG_2 : std_logic_vector(7 downto 0) := "11011011";
-  constant SEG_3 : std_logic_vector(7 downto 0) := "11001111";
-  constant SEG_4 : std_logic_vector(7 downto 0) := "11100110";
-  constant SEG_5 : std_logic_vector(7 downto 0) := "11101101";
-  constant SEG_6 : std_logic_vector(7 downto 0) := "11111101";
-  constant SEG_7 : std_logic_vector(7 downto 0) := "10000111";
-  constant SEG_8 : std_logic_vector(7 downto 0) := "11111111";
-  constant SEG_9 : std_logic_vector(7 downto 0) := "11101111";
-  constant SEG_A : std_logic_vector(7 downto 0) := "11110111";
+  constant SEG_0 : std_logic_vector(7 downto 0) := "00111111";
+  constant SEG_1 : std_logic_vector(7 downto 0) := "00000110";
+  constant SEG_2 : std_logic_vector(7 downto 0) := "01011011";
+  constant SEG_3 : std_logic_vector(7 downto 0) := "01001111";
+  constant SEG_4 : std_logic_vector(7 downto 0) := "01100110";
+  constant SEG_5 : std_logic_vector(7 downto 0) := "01101101";
+  constant SEG_6 : std_logic_vector(7 downto 0) := "01111101";
+  constant SEG_7 : std_logic_vector(7 downto 0) := "00000111";
+  constant SEG_8 : std_logic_vector(7 downto 0) := "01111111";
+  constant SEG_9 : std_logic_vector(7 downto 0) := "01101111";
+  constant SEG_A : std_logic_vector(7 downto 0) := "01110111";
   -- Version en minuscule pour ne pas confondre le B avec 8
-  constant SEG_B : std_logic_vector(7 downto 0) := "11111100";
-  constant SEG_C : std_logic_vector(7 downto 0) := "10111001";
+  constant SEG_B : std_logic_vector(7 downto 0) := "01111100";
+  constant SEG_C : std_logic_vector(7 downto 0) := "00111001";
   -- Version en minuscule pour ne pas confondre le D avec 0
-  constant SEG_D : std_logic_vector(7 downto 0) := "11011110";
-  constant SEG_E : std_logic_vector(7 downto 0) := "11111001";
-  constant SEG_F : std_logic_vector(7 downto 0) := "11110001";
+  constant SEG_D : std_logic_vector(7 downto 0) := "01011110";
+  constant SEG_E : std_logic_vector(7 downto 0) := "01111001";
+  constant SEG_F : std_logic_vector(7 downto 0) := "01110001";
     
   signal uALU_C     : std_logic_vector(8 DOWNTO 0);
   signal CCR_mask   : std_logic_vector(3 downto 0);
