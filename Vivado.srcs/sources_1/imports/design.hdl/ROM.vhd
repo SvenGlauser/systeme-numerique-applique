@@ -44,6 +44,7 @@ architecture Behavioral of ROM is
     constant VAR_1  : std_logic_vector(7 downto 0) := X"E0";
     constant VAR_2  : std_logic_vector(7 downto 0) := X"E1";
     constant VAR_3  : std_logic_vector(7 downto 0) := X"E2";
+    constant VAR_TIMER_WAIT  : std_logic_vector(7 downto 0) := X"E3";
     
     -- INFOS UTILES
     -- Port_A : Input  == Dilswitch 1
@@ -57,102 +58,142 @@ begin
     with pc_i select
         ir_o <= -- debut du programme en adresse 0      
                 -- mnemonique & operande/adr    when  adresse -- commentaire
-                LOADaddr      & PORT_A          when  X"00",  -- Charger dans l'accumulateur le port A
-                STOREaddr     & VAR_1           when  X"01",  -- Sauvegarder dans la RAM
-                LOADaddr      & PORT_B          when  X"02",  -- Charger dans l'accumulateur le port B
-                STOREaddr     & VAR_2           when  X"03",  -- Sauvegarder dans la RAM
-                LOADaddr      & PORT_C          when  X"04",  -- Charger dans l'accumulateur le port C
-                ANDconst      & X"0F"           when  X"05",  -- Supprimer les valeurs sur les bits de poids fort
-                STOREaddr     & VAR_3           when  X"06",  -- Sauvegarder dans la RAM
-                BZ1           & X"0E"           when  X"07",  -- Branchement si == 0 donc poussoir == 0000
-                RORaccu       & X"00"           when  X"08",
-                BZ1           & X"16"           when  X"09",  -- Branchement si == 0 donc poussoir == 0001
-                RORaccu       & X"00"           when  X"0A",
-                BZ1           & X"1D"           when  X"0B",  -- Branchement si == 0 donc poussoir == 0010
-                RORaccu       & X"00"           when  X"0C",
-                BZ1           & X"28"           when  X"0D",  -- Branchement si == 0 donc poussoir == 0100
-                BRA           & X"47"           when  X"0E",  -- Cas autres
+                LOADaddr      & PORT_A          when  X"00",  -- Charger dans l'accumulateur le port A 
+                STOREaddr     & VAR_1           when  X"01",  -- Sauvegarder dans la RAM 
+                LOADaddr      & PORT_B          when  X"02",  -- Charger dans l'accumulateur le port B 
+                STOREaddr     & VAR_2           when  X"03",  -- Sauvegarder dans la RAM 
+                LOADaddr      & PORT_C          when  X"04",  -- Charger dans l'accumulateur le port C 
+                ANDconst      & X"0F"           when  X"05",  -- Supprimer les valeurs sur les bits de poids fort 
+                STOREaddr     & VAR_3           when  X"06",  -- Sauvegarder dans la RAM 
+                CLRC          & X"00"           when  X"07",  -- Clear le carry pour la sécurité 
+                
+                -- Gère les cas 00000011 car se retrouvera à 00000001 puis à 10000000 puis à 11000000 donc n'est jamais à 0 
+                BZ1           & X"10"           when  X"08",  -- Branchement si == 0 donc poussoir == 0000 
+                RORaccu       & X"00"           when  X"09", 
+                BZ1           & X"17"           when  X"0A",  -- Branchement si == 0 donc poussoir == 0001 
+                RORaccu       & X"00"           when  X"0B", 
+                BZ1           & X"20"           when  X"0C",  -- Branchement si == 0 donc poussoir == 0010 
+                RORaccu       & X"00"           when  X"0D", 
+                BZ1           & X"2D"           when  X"0E",  -- Branchement si == 0 donc poussoir == 0100 
+                BRA           & X"5C"           when  X"0F",  -- Cas autres 
 
-                -- 4 poussoirs == 0000
-                LOADconst     & "01000000"      when  X"0F",  -- - sur le 7 segements
-                STOREaddr     & PORT_B          when  X"10",
-                LOADconst     & "11111111"      when  X"11",  -- 4 leds rouges + 4 enables
-                STOREaddr     & PORT_C          when  X"12",
-                LOADconst     & "11111111"      when  X"13",  -- 8 leds du bargraphe a 1
-                STOREaddr     & PORT_A          when  X"14",
-                BRA           & X"00"           when  X"15",
+                -- 4 poussoirs == 0000 
+                LOADconst     & "01000000"      when  X"10",  -- - sur le 7 segements 
+                STOREaddr     & PORT_B          when  X"11", 
+                LOADconst     & "11111111"      when  X"12",  -- 4 leds rouges + 4 enables 
+                STOREaddr     & PORT_C          when  X"13", 
+                LOADconst     & "11111111"      when  X"14",  -- 8 leds du bargraphe a 1 
+                STOREaddr     & PORT_A          when  X"15", 
+                BRA           & X"00"           when  X"16", 
                 
-                -- FIXME Verifier position led 1, 2 seg 1, 2
-                -- 4 poussoirs == 0010
-                LOADaddr      & VAR_2           when  X"16",  -- Dilswitch 2 sur bargraphe
-                STOREaddr     & PORT_A          when  X"17",
-                SEGaddr       & VAR_1           when  X"18",  -- Dilswitch 1 sur 7 seg
-                STOREaddr     & PORT_B          when  X"19",
-                LOADconst     & "00010001"      when  X"1A",  -- Led rouge 1 + enable seg 1
-                STOREaddr     & PORT_A          when  X"1B",
-                BRA           & X"00"           when  X"1C",
+                -- FIXME Verifier position led 1, 2 seg 1, 2 
+                -- 4 poussoirs == 0010 
+                LOADaddr      & VAR_2           when  X"17",  -- Dilswitch 2 sur bargraphe 
+                STOREaddr     & PORT_A          when  X"18", 
+                LOADaddr      & VAR_1           when  X"19",  -- Dilswitch 1 sur 7 seg 
+                ANDconst      & X"0F"           when  X"1A", 
+                SEGaccu       & X"00"           when  X"1B", 
+                STOREaddr     & PORT_B          when  X"1C", 
+                LOADconst     & "00010001"      when  X"1D",  -- Led rouge 1 + enable seg 1 
+                STOREaddr     & PORT_C          when  X"1E", 
+                BRA           & X"00"           when  X"1F", 
                 
-                -- FIXME Verifier position led 1, 2 seg 1, 2
-                -- 4 poussoirs == 0010
-                LOADaddr      & VAR_1           when  X"1D",  -- Dilswitch 1 sur bargraphe
-                STOREaddr     & PORT_A          when  X"1E",
-                SEGaddr       & VAR_2           when  X"1F",  -- 4 bits poids fort dilswitch 2 sur 7 seg
-                RORaccu       & X"00"           when  X"20",
-                RORaccu       & X"00"           when  X"21",
-                RORaccu       & X"00"           when  X"22",
-                RORaccu       & X"00"           when  X"23",
-                STOREaddr     & PORT_B          when  X"24",
-                LOADconst     & "00100010"      when  X"25",  -- Led rouge 2 + enable seg 2
-                STOREaddr     & PORT_A          when  X"26",
-                BRA           & X"00"           when  X"27",
+                -- FIXME Verifier position led 1, 2 seg 1, 2 
+                -- 4 poussoirs == 0010 
+                LOADaddr      & VAR_1           when  X"20",  -- Dilswitch 1 sur bargraphe 
+                STOREaddr     & PORT_A          when  X"21", 
+                LOADaddr      & VAR_2           when  X"22",  -- 4 bits poids fort dilswitch 2 sur 7 seg 
+                RORaccu       & X"00"           when  X"23", 
+                RORaccu       & X"00"           when  X"24", 
+                RORaccu       & X"00"           when  X"25", 
+                RORaccu       & X"00"           when  X"26", 
+                ANDconst      & X"0F"           when  X"27", 
+                SEGaccu       & X"00"           when  X"28", 
+                STOREaddr     & PORT_B          when  X"29", 
+                LOADconst     & "00100010"      when  X"2A",  -- Led rouge 2 + enable seg 2 
+                STOREaddr     & PORT_C          when  X"2B", 
+                BRA           & X"00"           when  X"2C", 
                 
-                -- 4 poussoirs == 0100
-                -- FIXME Verifier position led 1, 2 seg 1, 2
-                LOADconst     & "00000000"      when  X"28",  -- Rien sur bargraphe
-                STOREaddr     & PORT_A          when  X"29",
-                LOADaddr      & VAR_1           when  X"2A",
-                ROLaccu       & X"00"           when  X"2B",
-                ROLaccu       & X"00"           when  X"2C",
-                ROLaccu       & X"00"           when  X"2D",
-                ROLaccu       & X"00"           when  X"2E",
-                ANDaddr       & X"0F"           when  X"2F",
-                STOREaddr     & PORT_A          when  X"30",
-                LOADconst     & "00000001"      when  X"31",  -- enable seg 1
-                STOREaddr     & PORT_C          when  X"32",
-                LOADaddr      & VAR_1           when  X"33",
-                ANDaddr       & X"0F"           when  X"34",
-                STOREaddr     & PORT_A          when  X"35",
-                LOADconst     & "00000010"      when  X"36",  -- enable seg 2
-                STOREaddr     & PORT_C          when  X"37",
-                LOADaddr      & VAR_2           when  X"38",
-                ROLaccu       & X"00"           when  X"39",
-                ROLaccu       & X"00"           when  X"3A",
-                ROLaccu       & X"00"           when  X"3B",
-                ROLaccu       & X"00"           when  X"3C",
-                ANDaddr       & X"0F"           when  X"3D",
-                STOREaddr     & PORT_A          when  X"3E",
-                LOADconst     & "00000100"      when  X"3F",  -- enable seg 3
-                STOREaddr     & PORT_C          when  X"40",
-                LOADaddr      & VAR_2           when  X"41",
-                ANDaddr       & X"0F"           when  X"42",
-                STOREaddr     & PORT_A          when  X"43",
-                LOADconst     & "00001000"      when  X"44",  -- enable seg 4
-                STOREaddr     & PORT_C          when  X"45",
-                BRA           & X"00"           when  X"46",
+                -- 4 poussoirs == 0100 
+                -- FIXME Verifier position led 1, 2 seg 1, 2 
+                LOADconst     & "00000000"      when  X"2D",  -- Rien sur bargraphe 
+                STOREaddr     & PORT_A          when  X"2E", 
+                
+                -- seg 1 
+                LOADaddr      & VAR_1           when  X"2F", 
+                RORaccu       & X"00"           when  X"30", 
+                RORaccu       & X"00"           when  X"31", 
+                RORaccu       & X"00"           when  X"32", 
+                RORaccu       & X"00"           when  X"33", 
+                ANDconst      & X"0F"           when  X"34", 
+                SEGaccu       & X"00"           when  X"35", 
+                STOREaddr     & PORT_B          when  X"36", 
+                LOADconst     & "01000001"      when  X"37",  -- enable seg 1 led 3 
+                STOREaddr     & PORT_C          when  X"38", 
+                
+                -- Wait
+                LOADconst     & X"FF"           when  X"39", 
+                DECaccu       & X"00"           when  X"3A", 
+                BZ0           & X"3A"           when  X"3B", 
+                
+                -- seg 2 
+                LOADaddr      & VAR_1           when  X"3C", 
+                ANDconst      & X"0F"           when  X"3D", 
+                SEGaccu       & X"00"           when  X"3E", 
+                STOREaddr     & PORT_B          when  X"3F", 
+                LOADconst     & "01000010"      when  X"40",  -- enable seg 2 led 3 
+                STOREaddr     & PORT_C          when  X"41", 
+                
+                -- Wait 
+                LOADconst     & X"FF"           when  X"42", 
+                DECaccu       & X"00"           when  X"43", 
+                BZ0           & X"43"           when  X"44", 
+                
+                -- seg 3 
+                LOADaddr      & VAR_2           when  X"45", 
+                RORaccu       & X"00"           when  X"46", 
+                RORaccu       & X"00"           when  X"47", 
+                RORaccu       & X"00"           when  X"48", 
+                RORaccu       & X"00"           when  X"49", 
+                ANDconst      & X"0F"           when  X"4A", 
+                SEGaccu       & X"00"           when  X"4B", 
+                STOREaddr     & PORT_B          when  X"4C", 
+                LOADconst     & "01000100"      when  X"4D",  -- enable seg 3 led 3 
+                STOREaddr     & PORT_C          when  X"4E", 
+                
+                -- Wait 
+                LOADconst     & X"FF"           when  X"4F", 
+                DECaccu       & X"00"           when  X"50", 
+                BZ0           & X"50"           when  X"51", 
+                
+                -- seg 4 
+                LOADaddr      & VAR_2           when  X"52", 
+                ANDconst      & X"0F"           when  X"53", 
+                SEGaccu       & X"00"           when  X"54", 
+                STOREaddr     & PORT_B          when  X"55", 
+                LOADconst     & "01001000"      when  X"56",  -- enable seg 4 led 3 
+                STOREaddr     & PORT_C          when  X"57", 
+                
+                -- Wait 
+                LOADconst     & X"FF"           when  X"58", 
+                DECaccu       & X"00"           when  X"59", 
+                BZ0           & X"59"           when  X"5A", 
+                
+                BRA           & X"00"           when  X"5B", 
 
-                -- 4 Poussoirs == XXXX
-                LOADconst     & "00000000"      when  X"47",  -- Rien sur bargraphe
-                STOREaddr     & PORT_A          when  X"48",
-                LOADconst     & "00000000"      when  X"49",  -- Rien sur 7 seg
-                STOREaddr     & PORT_B          when  X"4A",
-                LOADaddr      & VAR_1           when  X"4B",  -- Poussoir sur led, aucun seg
-                ROLaccu       & X"00"           when  X"4C",
-                ROLaccu       & X"00"           when  X"4D",
-                ROLaccu       & X"00"           when  X"4E",
-                ROLaccu       & X"00"           when  X"4F",
-                ANDconst      & X"F0"           when  X"50",  -- Clear si jamais un carry se serait insere
-                STOREaddr     & PORT_C          when  X"51",
-                BRA           & X"00"           when  X"52",
+                -- 4 Poussoirs == XXXX 
+                LOADconst     & "00000000"      when  X"5C",  -- Rien sur bargraphe 
+                STOREaddr     & PORT_A          when  X"5D", 
+                LOADconst     & "00000000"      when  X"5E",  -- Rien sur 7 seg 
+                STOREaddr     & PORT_B          when  X"5F", 
+                LOADaddr      & VAR_3           when  X"60",  -- Poussoir sur led, aucun seg 
+                ROLaccu       & X"00"           when  X"61", 
+                ROLaccu       & X"00"           when  X"62", 
+                ROLaccu       & X"00"           when  X"63", 
+                ROLaccu       & X"00"           when  X"64", 
+                ANDconst      & X"F0"           when  X"65",  -- Clear si jamais un carry se serait insere 
+                STOREaddr     & PORT_C          when  X"66", 
+                BRA           & X"00"           when  X"67", 
 
                 BRA           & X"FF"           when  others;
 end architecture Behavioral; -- of ROM

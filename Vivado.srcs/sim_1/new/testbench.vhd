@@ -40,16 +40,18 @@ SIGNAL clk_gen      : std_logic := '0';
 
 
 -- Constante pour le temps d'attente maximum d'une boucle du processeur
-CONSTANT MAX_LOOP_CYCLES : INTEGER := 400;
+CONSTANT MAX_LOOP_CYCLES : INTEGER := 11000;
 -- Arithmetique:
 -- Le séquenceur necessite 3 cycles d'horloge par instruction (FETCH, DECODE, EXECUTE).
 -- Le chemin le plus long dans la ROM correspond à l'affichage du caractere "F" (15).
--- Ce chemin execute 48 instructions (Initialisation: 5, Masquage, decallage de bits: 6, Boucle DEC/BZ1: 15x2=31, Affichage et loop: 6).
--- Temps minimum theorique : 48 instructions * 3 cycles = 144 cycles.
--- On double ce minimum pour eviter le débordement du test precedent sur le nouveau test : 144 cycles * 2  = 288 cycles
--- La constante est fixee à 400 cycles pour inclure une marge de sécurite en cas de futurs ajouts d'instructions dans la ROM sans casser les tests.
+-- Ce chemin execute 82 instructions (Initialisation: 5, Masquage, decallage de bits: 6, Boucle DEC/BZ1: 15x2=31, Affichage et loop: 6).
+-- Temps minimum theorique : 82 instructions * 3 cycles = 246 cycles.
+-- Auxquel il faut ajouter les 4 * 256 * 2 instructions * 3 cycles pour que les leds s'allument correctement.
+-- On double ce minimum pour eviter le débordement du test precedent sur le nouveau test : ~5500 cycles * 2  = 11000 cycles
+-- La constante est fixee à 500 cycles pour inclure une marge de sécurite en cas de futurs ajouts d'instructions dans la ROM sans casser les tests.
 
 --FIXME TAH, SVG : corriger aithmetique une fois la ROM finalisee
+--FIXME SVG C'est la merde avec les 11000 c'est "long"
 BEGIN
 
 --Intanciation du composant UUT
@@ -162,7 +164,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Test 3.0 : affichage 7seg '0'
     -- Changements:
             port_a_i <= "11110000"; -- Dilswitch 1 = 240
-            port_c_i <= "00010000"; -- Boutons poussoirs = 0001                          
+            port_c_i <= "00000001"; -- Boutons poussoirs = 0001                          
     -- Horloge:
            sim_cycle(MAX_LOOP_CYCLES);
     -- Etats connus:
@@ -172,7 +174,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0001
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000011",7); -- Bargraphe 1 == 3 (port_b_i)
-           test_vecteur(port_b_o,"10111111",8); -- 7Seg == "0"
+           test_vecteur(port_b_o,"00111111",8); -- 7Seg == "0"
            test_vecteur(port_c_o,"00010001",9); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/ON
            
     -----------------------------------------------------------------
@@ -188,7 +190,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0001
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000011",10); -- Bargraphe 1 == 3 (port_b_i)
-           test_vecteur(port_b_o,"10000110",11); -- 7Seg == "1"
+           test_vecteur(port_b_o,"00000110",11); -- 7Seg == "1"
            test_vecteur(port_c_o,"00010001",12); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/ON
            
     -----------------------------------------------------------------        
@@ -204,7 +206,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0001
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000011",13); -- Bargraphe 1 == 3 (port_b_i)
-           test_vecteur(port_b_o,"11011011",14); -- 7Seg == "2"
+           test_vecteur(port_b_o,"01011011",14); -- 7Seg == "2"
            test_vecteur(port_c_o,"00010001",15); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/ON
   
     -----------------------------------------------------------------        
@@ -220,7 +222,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0001
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000011",16); -- Bargraphe 1 == 3 (port_b_i)
-           test_vecteur(port_b_o,"11001111",17); -- 7Seg == "3"
+           test_vecteur(port_b_o,"01001111",17); -- 7Seg == "3"
            test_vecteur(port_c_o,"00010001",18); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/ON   
  
     -----------------------------------------------------------------        
@@ -236,7 +238,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0001
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000011",19); -- Bargraphe 1 == 3 (port_b_i)
-           test_vecteur(port_b_o,"11100110",20); -- 7Seg == "4"
+           test_vecteur(port_b_o,"01100110",20); -- 7Seg == "4"
            test_vecteur(port_c_o,"00010001",21); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/ON
            
     -----------------------------------------------------------------        
@@ -252,7 +254,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0001
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000011",22); -- Bargraphe 1 == 3 (port_b_i)
-           test_vecteur(port_b_o,"11101101",23); -- 7Seg == "5"
+           test_vecteur(port_b_o,"01101101",23); -- 7Seg == "5"
            test_vecteur(port_c_o,"00010001",24); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/ON
            
     -----------------------------------------------------------------        
@@ -268,7 +270,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0001
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000011",25); -- Bargraphe 1 == 3 (port_b_i)
-           test_vecteur(port_b_o,"11111101",26); -- 7Seg == "6"
+           test_vecteur(port_b_o,"01111101",26); -- 7Seg == "6"
            test_vecteur(port_c_o,"00010001",27); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/ON
     -----------------------------------------------------------------        
     
@@ -284,7 +286,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0001
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000011",28); -- Bargraphe 1 == 3 (port_b_i)
-           test_vecteur(port_b_o,"10000111",29); -- 7Seg == "7"
+           test_vecteur(port_b_o,"00000111",29); -- 7Seg == "7"
            test_vecteur(port_c_o,"00010001",30); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/ON
     
     -----------------------------------------------------------------        
@@ -300,7 +302,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0001
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000011",31); -- Bargraphe 1 == 3 (port_b_i)
-           test_vecteur(port_b_o,"11111111",32); -- 7Seg == "8"
+           test_vecteur(port_b_o,"01111111",32); -- 7Seg == "8"
            test_vecteur(port_c_o,"00010001",33); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/ON
     
     -----------------------------------------------------------------        
@@ -316,7 +318,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0001
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000011",34); -- Bargraphe 1 == 3 (port_b_i)
-           test_vecteur(port_b_o,"11101111",35); -- 7Seg == "9"
+           test_vecteur(port_b_o,"01101111",35); -- 7Seg == "9"
            test_vecteur(port_c_o,"00010001",36); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/ON
            
     -----------------------------------------------------------------        
@@ -332,7 +334,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0001
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000011",37); -- Bargraphe 1 == 3 (port_b_i)
-           test_vecteur(port_b_o,"11110111",38); -- 7Seg == "A"
+           test_vecteur(port_b_o,"01110111",38); -- 7Seg == "A"
            test_vecteur(port_c_o,"00010001",39); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/ON
     
     -----------------------------------------------------------------        
@@ -348,7 +350,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0001
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000011",40); -- Bargraphe 1 == 3 (port_b_i)
-           test_vecteur(port_b_o,"11111100",41); -- 7Seg == "b"
+           test_vecteur(port_b_o,"01111100",41); -- 7Seg == "b"
            test_vecteur(port_c_o,"00010001",42); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/ON
            
     -----------------------------------------------------------------        
@@ -364,7 +366,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0001
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000011",43); -- Bargraphe 1 == 3 (port_b_i)
-           test_vecteur(port_b_o,"10111001",44); -- 7Seg == "C"
+           test_vecteur(port_b_o,"00111001",44); -- 7Seg == "C"
            test_vecteur(port_c_o,"00010001",45); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/ON
            
     -----------------------------------------------------------------        
@@ -380,7 +382,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0001
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000011",46); -- Bargraphe 1 == 3 (port_b_i)
-           test_vecteur(port_b_o,"11011110",47); -- 7Seg == "d"
+           test_vecteur(port_b_o,"01011110",47); -- 7Seg == "d"
            test_vecteur(port_c_o,"00010001",48); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/ON
     
     
@@ -397,7 +399,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0001
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000011",49); -- Bargraphe 1 == 3 (port_b_i)
-           test_vecteur(port_b_o,"11111001",50); -- 7Seg == "E"
+           test_vecteur(port_b_o,"01111001",50); -- 7Seg == "E"
            test_vecteur(port_c_o,"00010001",51); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/ON
            
     -----------------------------------------------------------------               
@@ -413,7 +415,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0001
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000011",52); -- Bargraphe 1 == 3 (port_b_i)
-           test_vecteur(port_b_o,"11110001",53); -- 7Seg == "F"
+           test_vecteur(port_b_o,"01110001",53); -- 7Seg == "F"
            test_vecteur(port_c_o,"00010001",54); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/ON
     
     ----------------------------------------------------------------
@@ -421,7 +423,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "10101010"; -- Dilswitch 1 = 170
             port_b_i <= "11000000"; -- Dilswitch 2 = 192
-            port_c_i <= "00100000"; -- Boutons poussoirs = 0010
+            port_c_i <= "00000010"; -- Boutons poussoirs = 0010
     -- Horloge:
            sim_cycle(MAX_LOOP_CYCLES);
     -- Etats connus:
@@ -431,7 +433,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0010
     -- Etats a verifier:
            test_vecteur(port_a_o,"10101010",55); -- Bargraphe 1 == 170 (port_a_i)
-           test_vecteur(port_b_o,"10111001",56); -- 7Seg == "C"
+           test_vecteur(port_b_o,"00111001",56); -- 7Seg == "C"
            test_vecteur(port_c_o,"00100010",57); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/ON/OFF
            
     ----------------------------------------------------------------
@@ -439,7 +441,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "00000000"; -- Dilswitch 1 = 0
             port_b_i <= "00001111"; -- Dilswitch 2 = 15
-            port_c_i <= "00100000"; -- Boutons poussoirs = 0010
+            port_c_i <= "00000010"; -- Boutons poussoirs = 0010
     -- Horloge:
            sim_cycle(MAX_LOOP_CYCLES);
     -- Etats connus:
@@ -449,7 +451,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0010
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000000",58); -- Bargraphe 1 == OFF
-           test_vecteur(port_b_o,"10111111",59); -- 7Seg == "0"
+           test_vecteur(port_b_o,"00111111",59); -- 7Seg == "0"
            test_vecteur(port_c_o,"00100010",60); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/ON/OFF
  
     ----------------------------------------------------------------
@@ -457,7 +459,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "00010010"; -- Dilswitch 1 = 18
             port_b_i <= "00110100"; -- Dilswitch 2 = 52
-            port_c_i <= "01000000"; -- Boutons poussoirs = 0100
+            port_c_i <= "00000100"; -- Boutons poussoirs = 0100
     -- Horloge:
            sim_cycle(40); --FIXME SVG TAH MAGIC NUMBER XD
            -- FIXME : SVG : si tu as intégrer la boucle d'attente en ram :
@@ -472,7 +474,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0100
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000000",61); -- Bargraphe 1 == OFF
-           test_vecteur(port_b_o,"10000110",62); -- 7Seg == "1" (MSB DS1)
+           test_vecteur(port_b_o,"00000110",62); -- 7Seg == "1" (MSB DS1)
            test_vecteur(port_c_o,"01000001",63); -- Leds rouges (D4/D3/D2/D1) == OFF/ON/OFF/OFF, 7seg1 = ON (....0001)
            
     -- Test 6.2: Etat "0100", multiplexage des afficheurs, 7Seg2 ON others OFF
@@ -485,7 +487,7 @@ BEGIN --debut de la simulation temps t=0ns
            --END LOOP;
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000000",64); -- Bargraphe 1 == OFF
-           test_vecteur(port_b_o,"11011011",65); -- 7Seg == "2" (LSB DS1)
+           test_vecteur(port_b_o,"01011011",65); -- 7Seg == "2" (LSB DS1)
            test_vecteur(port_c_o,"01000010",66); -- Leds rouges (D4/D3/D2/D1) == OFF/ON/OFF/OFF, 7seg2 = ON (....0010)
            
    -- Test 6.3: Etat "0100", multiplexage des afficheurs, 7Seg3 ON others OFF
@@ -498,7 +500,7 @@ BEGIN --debut de la simulation temps t=0ns
            --END LOOP;
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000000",67); -- Bargraphe 1 == OFF
-           test_vecteur(port_b_o,"11001111",68); -- 7Seg == "3" (MSB DS2)
+           test_vecteur(port_b_o,"01001111",68); -- 7Seg == "3" (MSB DS2)
            test_vecteur(port_c_o,"01000100",69); -- Leds rouges (D4/D3/D2/D1) == OFF/ON/OFF/OFF, 7seg3 = ON (....0100)  
            
    -- Test 6.4: Etat "0100", multiplexage des afficheurs, 7Seg4 ON others OFF
@@ -511,13 +513,13 @@ BEGIN --debut de la simulation temps t=0ns
            --END LOOP;
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000000",70); -- Bargraphe 1 == OFF
-           test_vecteur(port_b_o,"11100110",71); -- 7Seg == "4" (LSB DS2)
+           test_vecteur(port_b_o,"01100110",71); -- 7Seg == "4" (LSB DS2)
            test_vecteur(port_c_o,"01001000",72); -- Leds rouges (D4/D3/D2/D1) == OFF/ON/OFF/OFF, 7seg4 = ON (....1000)              
            
     ----------------------------------------------------------------
     -- Test 7: Etat "1000", Bouton poussoir = other V1
     -- Changements:
-            port_c_i <= "10000000"; -- Boutons poussoirs = 1000
+            port_c_i <= "00001000"; -- Boutons poussoirs = 1000
     -- Horloge:
            sim_cycle(MAX_LOOP_CYCLES);
     -- Etats connus:
@@ -533,7 +535,7 @@ BEGIN --debut de la simulation temps t=0ns
     ----------------------------------------------------------------
     -- Test 8: Etat "1111", Bouton poussoir = other V2 (pression multiple)
     -- Changements:
-            port_c_i <= "11110000"; -- Boutons poussoirs = 1111
+            port_c_i <= "00001111"; -- Boutons poussoirs = 1111
     -- Horloge:
            sim_cycle(MAX_LOOP_CYCLES);
     -- Etats connus:
@@ -551,13 +553,13 @@ BEGIN --debut de la simulation temps t=0ns
     -- Test 9: Changement a la volee
     -- Changements:
             port_a_i <= "11111111"; -- Dilswitch 1 = 255
-            port_c_i <= "11110000"; -- Boutons poussoirs = 1111
+            port_c_i <= "00001111"; -- Boutons poussoirs = 1111
     -- Horloge:
            sim_cycle(MAX_LOOP_CYCLES);
     -- Changements 2:
             port_a_i <= "10101010"; -- Dilswitch 1 = 170
             port_b_i <= "11000011"; -- Dilswitch 2 = 195
-            port_c_i <= "00100000"; -- Boutons poussoirs = 0010
+            port_c_i <= "00000010"; -- Boutons poussoirs = 0010
     -- Horloge:
             sim_cycle(MAX_LOOP_CYCLES);       
     -- Etats connus:
@@ -567,7 +569,7 @@ BEGIN --debut de la simulation temps t=0ns
            -- Boutons poussoirs = 0010
     -- Etats a verifier:
            test_vecteur(port_a_o,"10101010",79); -- Bargraphe 1 == DS1
-           test_vecteur(port_b_o,"10111001",80); -- 7Seg == 'C'
+           test_vecteur(port_b_o,"00111001",80); -- 7Seg == 'C'
            test_vecteur(port_c_o,"00100010",81); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/ON/OFF, 7seg2 == ON
            
            
