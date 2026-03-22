@@ -39,19 +39,30 @@ SIGNAL error_number : INTEGER   := 0;
 SIGNAL clk_gen      : std_logic := '0';
 
 
--- Constante pour le temps d'attente maximum d'une boucle du processeur
-CONSTANT MAX_LOOP_CYCLES : INTEGER := 11000;
+-- Constante pour le temps d'attente maximum d'une boucle statique du processeur
+CONSTANT STATIC_MAX_LOOP_CYCLES : INTEGER := 200;
 -- Arithmetique:
--- Le séquenceur necessite 3 cycles d'horloge par instruction (FETCH, DECODE, EXECUTE).
--- Le chemin le plus long dans la ROM correspond à l'affichage du caractere "F" (15).
--- Ce chemin execute 82 instructions (Initialisation: 5, Masquage, decallage de bits: 6, Boucle DEC/BZ1: 15x2=31, Affichage et loop: 6).
--- Temps minimum theorique : 82 instructions * 3 cycles = 246 cycles.
--- Auxquel il faut ajouter les 4 * 256 * 2 instructions * 3 cycles pour que les leds s'allument correctement.
--- On double ce minimum pour eviter le débordement du test precedent sur le nouveau test : ~5500 cycles * 2  = 11000 cycles
--- La constante est fixee à 500 cycles pour inclure une marge de sécurite en cas de futurs ajouts d'instructions dans la ROM sans casser les tests.
+-- Le séquenceur necessite 3 cycles d'horloge par instruction (FETCH, DECODE, EXECUTE) et 2 pour les sauts (FETCH, EXECUTE).
+-- Le chemin statique le plus long (Poussoir = 0001) prend 25 instructions :
+    -- Initialisation et lecture des ports : 5
+    -- Test des boutons (decalages et BZ) : 10
+    -- Masquage et preparation des sorties : 5
+    -- Ecriture sur les ports et boucle BRA : 5
+-- Temps minimum theorique : 25 instructions * 3 cycles = 75 cycles.
+-- La constante est fixee à 200 cycles pour inclure une marge de sécurite.
 
---FIXME TAH, SVG : corriger aithmetique une fois la ROM finalisee
---FIXME SVG C'est la merde avec les 11000 c'est "long"
+-- Constante pour le temps d'attente maximum d'une boucle dynamique (cas multiplexage)
+CONSTANT DYNAMIC_MAX_LOOP_CYCLES : INTEGER := 1308;
+-- Arithmetique:
+-- LA ROM contient une boucle wait (LOADconst 255 + DECaccu + BZ0):
+    -- LOADconst (execute 1x) * 3 cycles = 3
+    -- DECaccu(execute 255x) * 3 cycles = 765
+    -- BZ0 (execute 255x) * 2 cycles = 510
+    -- Total maximum théorique boucle wait = 1278 cycles
+-- Auquel s'ajoute la prép. du chiffre suivant (masquage, decallage, ecriture) : 10 instructions * 3 cycles = 30 cycles
+-- Total theorique : 1278 + 30 = 1308 cycles
+-- La constante est fixee à 1500 cycles pour inclure une marge de sécurite.
+
 BEGIN
 
 --Intanciation du composant UUT
@@ -130,7 +141,7 @@ BEGIN --debut de la simulation temps t=0ns
     -----------------------------------------------------------------
     -- Test 1 : Reset actif demarrage
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset actif
            -- Dilswitch 1 = 2   
@@ -148,7 +159,7 @@ BEGIN --debut de la simulation temps t=0ns
            reset_i <= '1'; -- reset inactif
            port_c_i <= "00000000"; -- Boutons poussoirs = 0000
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 2 
@@ -166,7 +177,7 @@ BEGIN --debut de la simulation temps t=0ns
             port_a_i <= "11110000"; -- Dilswitch 1 = 240
             port_c_i <= "00000001"; -- Boutons poussoirs = 0001                          
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 240
@@ -182,7 +193,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "11110001"; -- Dilswitch 1 = 241
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 241
@@ -198,7 +209,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "11110010"; -- Dilswitch 1 = 242
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 242
@@ -214,7 +225,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "11110011"; -- Dilswitch 1 = 243
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 243
@@ -230,7 +241,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "11110100"; -- Dilswitch 1 = 244
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 244
@@ -246,7 +257,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "11110101"; -- Dilswitch 1 = 245
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 245
@@ -262,7 +273,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "11110110"; -- Dilswitch 1 = 246
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 246
@@ -278,7 +289,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "11110111"; -- Dilswitch 1 = 247
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 247
@@ -294,7 +305,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "11111000"; -- Dilswitch 1 = 248
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 248
@@ -310,7 +321,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "11111001"; -- Dilswitch 1 = 249
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 249
@@ -326,7 +337,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "11111010"; -- Dilswitch 1 = 250
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 250
@@ -342,7 +353,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "11111011"; -- Dilswitch 1 = 251
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 251
@@ -358,7 +369,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "11111100"; -- Dilswitch 1 = 252
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 252
@@ -374,7 +385,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "11111101"; -- Dilswitch 1 = 253
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 253
@@ -391,7 +402,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "11111110"; -- Dilswitch 1 = 254
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 254
@@ -407,7 +418,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_a_i <= "11111111"; -- Dilswitch 1 = 255
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 255
@@ -425,7 +436,7 @@ BEGIN --debut de la simulation temps t=0ns
             port_b_i <= "11000000"; -- Dilswitch 2 = 192
             port_c_i <= "00000010"; -- Boutons poussoirs = 0010
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 170
@@ -443,7 +454,7 @@ BEGIN --debut de la simulation temps t=0ns
             port_b_i <= "00001111"; -- Dilswitch 2 = 15
             port_c_i <= "00000010"; -- Boutons poussoirs = 0010
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 0
@@ -461,12 +472,7 @@ BEGIN --debut de la simulation temps t=0ns
             port_b_i <= "00110100"; -- Dilswitch 2 = 52
             port_c_i <= "00000100"; -- Boutons poussoirs = 0100
     -- Horloge:
-           sim_cycle(40); --FIXME SVG TAH MAGIC NUMBER XD
-           -- FIXME : SVG : si tu as intégrer la boucle d'attente en ram :
-           --FOR i IN 1 TO 5000 LOOP
-               --EXIT WHEN port_c_o(7 downto 0) = "0001";
-               --sim_cycle(1);
-           --END LOOP;
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 18
@@ -479,12 +485,7 @@ BEGIN --debut de la simulation temps t=0ns
            
     -- Test 6.2: Etat "0100", multiplexage des afficheurs, 7Seg2 ON others OFF
     -- Horloge:
-           sim_cycle(40); --FIXME SVG TAH MAGIC NUMBER XD
-           -- FIXME : SVG : si tu as intégrer la boucle d'attente en ram :
-           --FOR i IN 1 TO 5000 LOOP
-               --EXIT WHEN port_c_o(7 downto 0) = "0010";
-               --sim_cycle(1);
-           --END LOOP;
+           sim_cycle(DYNAMIC_MAX_LOOP_CYCLES);
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000000",64); -- Bargraphe 1 == OFF
            test_vecteur(port_b_o,"01011011",65); -- 7Seg == "2" (LSB DS1)
@@ -492,12 +493,7 @@ BEGIN --debut de la simulation temps t=0ns
            
    -- Test 6.3: Etat "0100", multiplexage des afficheurs, 7Seg3 ON others OFF
     -- Horloge:
-           sim_cycle(40); --FIXME SVG TAH MAGIC NUMBER XD
-           -- FIXME : SVG : si tu as intégrer la boucle d'attente en ram :
-           --FOR i IN 1 TO 5000 LOOP
-               --EXIT WHEN port_c_o(7 downto 0) = "0100";
-               --sim_cycle(1);
-           --END LOOP;
+           sim_cycle(DYNAMIC_MAX_LOOP_CYCLES);
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000000",67); -- Bargraphe 1 == OFF
            test_vecteur(port_b_o,"01001111",68); -- 7Seg == "3" (MSB DS2)
@@ -505,12 +501,7 @@ BEGIN --debut de la simulation temps t=0ns
            
    -- Test 6.4: Etat "0100", multiplexage des afficheurs, 7Seg4 ON others OFF
     -- Horloge:
-           sim_cycle(40); --FIXME SVG TAH MAGIC NUMBER XD
-           -- FIXME : SVG : si tu as intégrer la boucle d'attente en ram :
-           --FOR i IN 1 TO 5000 LOOP
-               --EXIT WHEN port_c_o(7 downto 0) = "1000XXXX";
-               --sim_cycle(1);
-           --END LOOP;
+           sim_cycle(DYNAMIC_MAX_LOOP_CYCLES);
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000000",70); -- Bargraphe 1 == OFF
            test_vecteur(port_b_o,"01100110",71); -- 7Seg == "4" (LSB DS2)
@@ -521,7 +512,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_c_i <= "00001000"; -- Boutons poussoirs = 1000
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 18
@@ -537,7 +528,7 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_c_i <= "00001111"; -- Boutons poussoirs = 1111
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 18
@@ -555,13 +546,13 @@ BEGIN --debut de la simulation temps t=0ns
             port_a_i <= "11111111"; -- Dilswitch 1 = 255
             port_c_i <= "00001111"; -- Boutons poussoirs = 1111
     -- Horloge:
-           sim_cycle(MAX_LOOP_CYCLES);
+           sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Changements 2:
             port_a_i <= "10101010"; -- Dilswitch 1 = 170
             port_b_i <= "11000011"; -- Dilswitch 2 = 195
             port_c_i <= "00000010"; -- Boutons poussoirs = 0010
     -- Horloge:
-            sim_cycle(MAX_LOOP_CYCLES);       
+            sim_cycle(STATIC_MAX_LOOP_CYCLES);       
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 170
@@ -588,9 +579,6 @@ BEGIN --debut de la simulation temps t=0ns
            test_vecteur(port_a_o,"00000000",82); -- Bargraphe 1 == OFF
            test_vecteur(port_b_o,"00000000",83); -- 7Seg == OFF
            test_vecteur(port_c_o,"00000000",84); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/OFF/OFF
-                     
-    -- FIXME Tous les cas tests du 7 seg de 0 -> F
-    -- TAH FIXED :)))))
                           
 	sim_end <= TRUE;
 	wait;
