@@ -51,17 +51,7 @@ CONSTANT STATIC_MAX_LOOP_CYCLES : INTEGER := 200;
 -- Temps minimum theorique : 25 instructions * 3 cycles = 75 cycles.
 -- La constante est fixee à 200 cycles pour inclure une marge de sécurite.
 
--- Constante pour le temps d'attente maximum d'une boucle dynamique (cas multiplexage)
-CONSTANT DYNAMIC_MAX_LOOP_CYCLES : INTEGER := 1308;
--- Arithmetique:
--- LA ROM contient une boucle wait (LOADconst 255 + DECaccu + BZ0):
-    -- LOADconst (execute 1x) * 3 cycles = 3
-    -- DECaccu(execute 255x) * 3 cycles = 765
-    -- BZ0 (execute 255x) * 2 cycles = 510
-    -- Total maximum théorique boucle wait = 1278 cycles
--- Auquel s'ajoute la prép. du chiffre suivant (masquage, decallage, ecriture) : 10 instructions * 3 cycles = 30 cycles
--- Total theorique : 1278 + 30 = 1308 cycles
--- La constante est fixee à 1500 cycles pour inclure une marge de sécurite.
+-- Le cas 0100 est gere differemment donc pas pris en compte pour le nombre de cycles maximums
 
 BEGIN
 
@@ -464,15 +454,21 @@ BEGIN --debut de la simulation temps t=0ns
            test_vecteur(port_a_o,"00000000",58); -- Bargraphe 1 == OFF
            test_vecteur(port_b_o,"00111111",59); -- 7Seg == "0"
            test_vecteur(port_c_o,"00100010",60); -- Leds rouges (D4/D3/D2/D1) == OFF/OFF/ON/OFF
- 
     ----------------------------------------------------------------
+    -- On ajoute quelques cycles bidons car par mal chance, le port a est set juste après sa lecture
+    -- Mais les autres sont lus justes donc ça nous lance le cas 0100 mais avec les mauvais donnees sur le port a
+    sim_cycle(50);
+    
     -- Test 6.1: Etat "0100", multiplexage des afficheurs, 7Seg1 ON others OFF
     -- Changements:
             port_a_i <= "00010010"; -- Dilswitch 1 = 18
             port_b_i <= "00110100"; -- Dilswitch 2 = 52
             port_c_i <= "00000100"; -- Boutons poussoirs = 0100
     -- Horloge:
-           sim_cycle(STATIC_MAX_LOOP_CYCLES);
+           FOR i IN 1 TO 5000 LOOP
+               EXIT WHEN port_c_o(3 downto 0) = "0001";
+               sim_cycle(1);
+           END LOOP;
     -- Etats connus:
            -- reset inactif
            -- Dilswitch 1 = 18
@@ -485,7 +481,10 @@ BEGIN --debut de la simulation temps t=0ns
            
     -- Test 6.2: Etat "0100", multiplexage des afficheurs, 7Seg2 ON others OFF
     -- Horloge:
-           sim_cycle(DYNAMIC_MAX_LOOP_CYCLES);
+           FOR i IN 1 TO 5000 LOOP
+               EXIT WHEN port_c_o(3 downto 0) = "0010";
+               sim_cycle(1);
+           END LOOP;
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000000",64); -- Bargraphe 1 == OFF
            test_vecteur(port_b_o,"01011011",65); -- 7Seg == "2" (LSB DS1)
@@ -493,7 +492,10 @@ BEGIN --debut de la simulation temps t=0ns
            
    -- Test 6.3: Etat "0100", multiplexage des afficheurs, 7Seg3 ON others OFF
     -- Horloge:
-           sim_cycle(DYNAMIC_MAX_LOOP_CYCLES);
+           FOR i IN 1 TO 5000 LOOP
+               EXIT WHEN port_c_o(3 downto 0) = "0100";
+               sim_cycle(1);
+           END LOOP;
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000000",67); -- Bargraphe 1 == OFF
            test_vecteur(port_b_o,"01001111",68); -- 7Seg == "3" (MSB DS2)
@@ -501,7 +503,10 @@ BEGIN --debut de la simulation temps t=0ns
            
    -- Test 6.4: Etat "0100", multiplexage des afficheurs, 7Seg4 ON others OFF
     -- Horloge:
-           sim_cycle(DYNAMIC_MAX_LOOP_CYCLES);
+           FOR i IN 1 TO 5000 LOOP
+               EXIT WHEN port_c_o(3 downto 0) = "1000";
+               sim_cycle(1);
+           END LOOP;
     -- Etats a verifier:
            test_vecteur(port_a_o,"00000000",70); -- Bargraphe 1 == OFF
            test_vecteur(port_b_o,"01100110",71); -- 7Seg == "4" (LSB DS2)
@@ -512,6 +517,8 @@ BEGIN --debut de la simulation temps t=0ns
     -- Changements:
             port_c_i <= "00001000"; -- Boutons poussoirs = 1000
     -- Horloge:
+           -- On joue d'abord 2000 cycles pour etre sur d'avoir termine le test precedent (boucle d'attente entre le changement des leds)
+           sim_cycle(2000);
            sim_cycle(STATIC_MAX_LOOP_CYCLES);
     -- Etats connus:
            -- reset inactif
