@@ -65,9 +65,9 @@ begin
                 LOADaddr      & PORT_C          when  X"04",  -- Charger dans l'accumulateur le port C 
                 ANDconst      & X"0F"           when  X"05",  -- Supprimer les valeurs sur les bits de poids fort 
                 STOREaddr     & VAR_3           when  X"06",  -- Sauvegarder dans la RAM 
-                CLRC          & X"00"           when  X"07",  -- Clear le carry pour la sécurité 
+                CLRC          & X"00"           when  X"07",  -- Clear le carry pour la sï¿½curitï¿½ 
                 
-                -- Gère les cas 00000011 car se retrouvera à 00000001 puis à 10000000 puis à 11000000 donc n'est jamais à 0 
+                -- Gï¿½re les cas 00000011 car se retrouvera ï¿½ 00000001 puis ï¿½ 10000000 puis ï¿½ 11000000 donc n'est jamais ï¿½ 0 
                 BZ1           & X"10"           when  X"08",  -- Branchement si == 0 donc poussoir == 0000 
                 RORaccu       & X"00"           when  X"09", 
                 BZ1           & X"17"           when  X"0A",  -- Branchement si == 0 donc poussoir == 0001 
@@ -86,7 +86,6 @@ begin
                 STOREaddr     & PORT_A          when  X"15", 
                 BRA           & X"00"           when  X"16", 
                 
-                -- FIXME Verifier position led 1, 2 seg 1, 2 
                 -- 4 poussoirs == 0010 
                 LOADaddr      & VAR_2           when  X"17",  -- Dilswitch 2 sur bargraphe 
                 STOREaddr     & PORT_A          when  X"18", 
@@ -98,7 +97,6 @@ begin
                 STOREaddr     & PORT_C          when  X"1E", 
                 BRA           & X"00"           when  X"1F", 
                 
-                -- FIXME Verifier position led 1, 2 seg 1, 2 
                 -- 4 poussoirs == 0010 
                 LOADaddr      & VAR_1           when  X"20",  -- Dilswitch 1 sur bargraphe 
                 STOREaddr     & PORT_A          when  X"21", 
@@ -115,7 +113,6 @@ begin
                 BRA           & X"00"           when  X"2C", 
                 
                 -- 4 poussoirs == 0100 
-                -- FIXME Verifier position led 1, 2 seg 1, 2 
                 LOADconst     & "00000000"      when  X"2D",  -- Rien sur bargraphe 
                 STOREaddr     & PORT_A          when  X"2E", 
                 
