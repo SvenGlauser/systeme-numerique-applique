@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="testbench_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="nanoprocesseur_package" />
+            <top_module name="testbench" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="1700000fs"></ZoomStartTime>
+      <ZoomEndTime time="8200001fs"></ZoomEndTime>
+      <Cursor1Time time="0fs"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="246"></NameColumnWidth>
+      <ValueColumnWidth column_width="118"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="24" />
+   <wvobject type="divider" fp_name="divider74">
+      <obj_property name="label">SYSTEME</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/clk_i" type="logic">
+      <obj_property name="ElementShortName">clk_i</obj_property>
+      <obj_property name="ObjectShortName">clk_i</obj_property>
+      <obj_property name="CustomSignalColor">#FFFF00</obj_property>
+      <obj_property name="UseCustomSignalColor">true</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/clk_gen" type="logic">
+      <obj_property name="ElementShortName">clk_gen</obj_property>
+      <obj_property name="ObjectShortName">clk_gen</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/reset_i" type="logic">
+      <obj_property name="ElementShortName">reset_i</obj_property>
+      <obj_property name="ObjectShortName">reset_i</obj_property>
+      <obj_property name="CustomSignalColor">#FF0000</obj_property>
+      <obj_property name="UseCustomSignalColor">true</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/sim_end" type="other">
+      <obj_property name="ElementShortName">sim_end</obj_property>
+      <obj_property name="ObjectShortName">sim_end</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/mark_error" type="logic">
+      <obj_property name="ElementShortName">mark_error</obj_property>
+      <obj_property name="ObjectShortName">mark_error</obj_property>
+      <obj_property name="CustomSignalColor">#FF0080</obj_property>
+      <obj_property name="UseCustomSignalColor">true</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/error_number" type="other">
+      <obj_property name="ElementShortName">error_number</obj_property>
+      <obj_property name="ObjectShortName">error_number</obj_property>
+   </wvobject>
+   <wvobject type="divider" fp_name="divider75">
+      <obj_property name="label">ENTREES / SORTIES</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="BkColor">#FF00FF</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/port_a_i" type="array">
+      <obj_property name="ElementShortName">port_a_i[7:0]</obj_property>
+      <obj_property name="ObjectShortName">port_a_i[7:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/port_b_i" type="array">
+      <obj_property name="ElementShortName">port_b_i[7:0]</obj_property>
+      <obj_property name="ObjectShortName">port_b_i[7:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/port_c_i" type="array">
+      <obj_property name="ElementShortName">port_c_i[7:0]</obj_property>
+      <obj_property name="ObjectShortName">port_c_i[7:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/port_a_o" type="array">
+      <obj_property name="ElementShortName">port_a_o[7:0]</obj_property>
+      <obj_property name="ObjectShortName">port_a_o[7:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/port_b_o" type="array">
+      <obj_property name="ElementShortName">port_b_o[7:0]</obj_property>
+      <obj_property name="ObjectShortName">port_b_o[7:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/port_c_o" type="array">
+      <obj_property name="ElementShortName">port_c_o[7:0]</obj_property>
+      <obj_property name="ObjectShortName">port_c_o[7:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+   </wvobject>
+   <wvobject type="divider" fp_name="divider76">
+      <obj_property name="label">PROCESSEUR</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="BkColor">#0000FF</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/uut/nPr_inst/Seq_inst/state" type="other">
+      <obj_property name="ElementShortName">state</obj_property>
+      <obj_property name="ObjectShortName">state</obj_property>
+      <obj_property name="CustomSignalColor">#00FFFF</obj_property>
+      <obj_property name="UseCustomSignalColor">true</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/uut/nPr_inst/PC_inst/PC_o" type="array">
+      <obj_property name="ElementShortName">PC_o[7:0]</obj_property>
+      <obj_property name="ObjectShortName">PC_o[7:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/uut/nPr_inst/IR_inst/IR_i" type="array">
+      <obj_property name="ElementShortName">IR_i[13:0]</obj_property>
+      <obj_property name="ObjectShortName">IR_i[13:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+      <obj_property name="CustomSignalColor">#00FF00</obj_property>
+      <obj_property name="UseCustomSignalColor">true</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/uut/nPr_inst/IR_inst/opcode_o" type="array">
+      <obj_property name="ElementShortName">opcode_o[5:0]</obj_property>
+      <obj_property name="ObjectShortName">opcode_o[5:0]</obj_property>
+      <obj_property name="CustomSignalColor">#00FF00</obj_property>
+      <obj_property name="UseCustomSignalColor">true</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/uut/nPr_inst/IR_inst/operande_o" type="array">
+      <obj_property name="ElementShortName">operande_o[7:0]</obj_property>
+      <obj_property name="ObjectShortName">operande_o[7:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+      <obj_property name="CustomSignalColor">#00FF00</obj_property>
+      <obj_property name="UseCustomSignalColor">true</obj_property>
+   </wvobject>
+   <wvobject type="divider" fp_name="divider77">
+      <obj_property name="label">ALU / REGISTRES</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="BkColor">#D2691E</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/uut/nPr_inst/ALU_inst/ALU_o" type="array">
+      <obj_property name="ElementShortName">ALU_o[7:0]</obj_property>
+      <obj_property name="ObjectShortName">ALU_o[7:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/uut/nPr_inst/WR_inst/Accu_o" type="array">
+      <obj_property name="ElementShortName">Accu_o[7:0]</obj_property>
+      <obj_property name="ObjectShortName">Accu_o[7:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/testbench/uut/nPr_inst/SR_inst/CCR_o" type="array">
+      <obj_property name="ElementShortName">CCR_o[3:0]</obj_property>
+      <obj_property name="ObjectShortName">CCR_o[3:0]</obj_property>
+      <obj_property name="Radix">BINARYRADIX</obj_property>
+   </wvobject>
+</wave_config>
